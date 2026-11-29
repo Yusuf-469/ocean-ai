@@ -1,10 +1,9 @@
 import { ReactNode, useRef } from "react";
 
 const PULL = 6; // px, the most a button drifts toward the pointer (UI.md: at most 6px)
-const CAN_PULL = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+const CAN_PULL = "(hover: hover) and (pointer: fine)";
 
-// Wraps a primary button so it leans a few pixels toward the pointer; does nothing on touch
-// or with reduced motion. Transform only, so it never moves layout.
+// Wraps a primary button so it leans a few pixels toward the pointer; does nothing on touch. Transform only, so it never moves layout.
 export function Magnetic({ children }: { children: ReactNode }) {
   const box = useRef<HTMLSpanElement>(null);
   const move = (e: React.PointerEvent) => {

@@ -8,7 +8,6 @@ const FRAME_MS = 34;
 export function Scramble({ text }: { text: string }) {
   const [shown, setShown] = useState(text);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(text);
     let frame = 0;
     const timer = window.setInterval(() => {
       frame += 1;

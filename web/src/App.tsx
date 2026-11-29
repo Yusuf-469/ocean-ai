@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Boot } from "./components/Boot";
 import { Chat } from "./pages/Chat";
 import { NewRun } from "./pages/NewRun";
 import { Quality } from "./pages/Quality";
@@ -11,10 +12,10 @@ import { Yard } from "./pages/Yard";
 const About = lazy(() => import("./pages/About").then((m) => ({ default: m.About })));
 
 const NAV = [
-  { to: "/", label: "Yard", end: true },
+  { to: "/yard", label: "Yard", end: true },
   { to: "/new", label: "New run", end: false },
   { to: "/chat", label: "Launch agent", end: false },
-  { to: "/about", label: "How it works", end: false },
+  { to: "/", label: "How it works", end: true },
 ];
 
 export function App() {
@@ -43,17 +44,19 @@ export function App() {
       <div className="floor" aria-hidden />
       <main id="main" className="relative z-[1] flex-1">
         <Routes>
-          <Route path="/" element={<Yard />} />
-          <Route path="/about" element={<Suspense fallback={null}><About /></Suspense>} />
+          <Route path="/" element={<Suspense fallback={null}><About /></Suspense>} />
+          <Route path="/about" element={<Navigate to="/" replace />} />
+          <Route path="/yard" element={<Yard />} />
           <Route path="/new" element={<NewRun />} />
           <Route path="/runs/:id" element={<Workspace />} />
           <Route path="/runs/:id/quality" element={<Quality />} />
           <Route path="/runs/:id/release" element={<Release />} />
           <Route path="/chat" element={<Chat />} />
           <Route path="/chat/:id" element={<Chat />} />
-          <Route path="*" element={<p className="p-8 text-paper-dim">Nothing at this address. <Link className="underline" to="/">Back to the yard</Link>.</p>} />
+          <Route path="*" element={<p className="p-8 text-paper-dim">Nothing at this address. <Link className="underline" to="/yard">Back to the yard</Link>.</p>} />
         </Routes>
       </main>
+      <Boot />
       <div className="crt" aria-hidden><div className="crt-grain" /><div className="crt-band" /></div>
     </div>
   );

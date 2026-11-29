@@ -9,7 +9,7 @@ export const runTitle = (runId: string) => `run-${runId.replace(/[^a-zA-Z0-9_-]/
 // or a modified click that should open a new tab) leave the click to the plain link.
 export function morphTo(event: MouseEvent, navigate: NavigateFunction, to: string, state?: unknown) {
   const plainClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-  if (!plainClick || !document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!plainClick || !document.startViewTransition) return;
   event.preventDefault();
   document.startViewTransition(() => flushSync(() => navigate(to, { state })));
 }

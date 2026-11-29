@@ -61,7 +61,7 @@ type Sink = MutableRefObject<((p: number) => void) | null>;
 
 export function About() {
   const story = useAsync(loadStory, []);
-  const cinematic = useForgeLine3D(); // WebGL, >= 900px and motion allowed; otherwise a calm stacked page
+  const cinematic = useForgeLine3D(); // WebGL and >= 900px; otherwise a calm stacked page
   const root = useRef<HTMLDivElement>(null);
   const sink: Sink = useRef(null); // the backdrop's progress setter: scrolling re-renders it, never the chapters
   const lenis = useRef<Lenis | null>(null);
