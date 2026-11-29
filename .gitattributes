@@ -1,0 +1,8 @@
+# never line-ending-convert document fixtures and media
+*.pdf binary
+*.docx binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
