@@ -162,7 +162,7 @@ def write_report(card: dict, req: Requirements, readiness: dict, definition: Age
               "in the source, duplicates, out-of-scope questions the documents seemed to answer).",
               "- Pass rule: valid output contract, correct refusal decision, and for answerable cases at least "
               "60% of key facts present with no unsupported claims (and the calculator used where expected).",
-              f"- Judge: `{_judge_model(final)}`, a different model family from the agent. Binary checklist, answers "
+              f"- {judge_line(_judge_model(final), definition.model.name)} Binary checklist, answers "
               "truncated before judging, never shown two answers side by side.",
               f"- Judge consistency (re-judged sample, facts reordered): {_ratio(j['consistency_facts'])} fact verdicts "
               f"and {_ratio(j['consistency_grounding'])} grounding verdicts agreed.",
@@ -193,6 +193,20 @@ def _likely_causes(failures: list[CaseResult]) -> str:
 
 def _generator_model(cases: list[EvalCase]) -> str:
     return next((c.provenance["generator_model"] for c in cases if c.provenance.get("generator_model")), "n/a")
+
+
+def _family(model: str) -> str:
+    """'qwen/qwen3.8-27b' and 'qwen3:8b' -> 'qwen'; 'llama3.1:8b' -> 'llama'; 'openai/gpt-oss-20b' -> 'gpt'."""
+    name = model.split("/")[-1].lower()
+    return "".join(c for c in name.split("-")[0].split(":")[0] if c.isalpha())
+
+
+def judge_line(judge: str, agent: str) -> str:
+    """Say plainly whether the judge could favour its own kind of answer."""
+    if _family(judge) == _family(agent):
+        return (f"Judge: `{judge}`, from the same model family as the agent (`{agent}`), so it may favour answers "
+                "like its own; the consistency checks below are the guard against that.")
+    return f"Judge: `{judge}`, a different model family from the agent (`{agent}`)."
 
 
 def _judge_model(results: list[CaseResult]) -> str:

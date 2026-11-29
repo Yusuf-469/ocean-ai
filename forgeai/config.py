@@ -52,7 +52,7 @@ def _endpoint(provider: str) -> tuple[str, str]:
 def _agent_model(provider: str) -> str:
     if provider == "groq":
         return os.getenv("AGENT_MODEL", "openai/gpt-oss-20b")
-    return os.getenv("OLLAMA_AGENT_MODEL", "llama3.1:8b")
+    return os.getenv("OLLAMA_AGENT_MODEL", "qwen3:8b")  # graded demos; llama3.1:8b misused tools
 
 
 def _reasoning(provider: str) -> str:

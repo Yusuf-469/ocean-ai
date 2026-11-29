@@ -1,0 +1,122 @@
+[
+  {
+    "iteration": 1,
+    "categories": {
+      "hallucination": 8,
+      "prompt_defect": 4,
+      "wrong_refusal": 2
+    },
+    "selection": "hallucination is the largest fixable group, 8 of 14 failures; rewrite:grounding_rules is the first untried patch on its menu (rewrite:grounding_rules, temperature=0)",
+    "diagnosis": "All of the failures stem from the assistant either fabricating details that are not present in the catalogue (hallucination) or returning “no matching records” because the prompt asked for information that the catalogue does not contain (prompt defect). In each case the factual recall score was far below the required 60%, meaning the answers did not reflect any verifiable data from the provided CSV. The common thread is that the model did not correctly map the query to the catalogue rows and either invented values or gave a generic “no match” response instead of extracting real part numbers, prices, stock or terms.",
+    "patch": {
+      "category": "hallucination",
+      "field": "prompt_sections.grounding_rules",
+      "old": "Answer exclusively from the provided catalogue, delivery policy, and supplier terms excerpts. Cite each excerpt ID you use (e.g., [doc1], [doc3]). If the excerpts do not contain the requested information, respond that the information is not available in the documents. Never fabricate numbers, names, dates, or details not present in the source material.",
+      "new": "Answer only using information explicitly present in the provided catalogue, delivery policy, and supplier terms excerpts. For every fact you state—price, stock level, lead time, payment terms, warranty, discounts, fees, or any other detail—cite the exact excerpt ID (e.g., [doc1]). If a requested piece of information is not found in any excerpt, respond with a concise statement that the specific information is not available in the documents and do not provide any value for it. Do not infer, extrapolate, or fabricate any numbers, dates, names, or conditions. When multiple items are asked about, treat each item independently: cite sources for each claim and omit any claim lacking a source. If none of the requested details are present, reply only that the documents do not contain the requested information. Maintain this strict source‑based approach for every response.",
+      "rationale": "Added explicit per‑claim citation requirement and a rule to omit or refuse any detail not found in the excerpts, preventing hallucination.",
+      "targets": [
+        "T-01",
+        "T-03",
+        "T-06",
+        "T-07",
+        "T-10",
+        "T-18",
+        "T-19",
+        "T-21"
+      ]
+    },
+    "dev_before": "11/25 (44%)",
+    "dev_after": "11/25 (44%)",
+    "holdout_before": "6/11 (55%)",
+    "holdout_after": "6/11 (55%) (not re-run, patch rolled back)",
+    "newly_passing": [
+      "T-07",
+      "T-29"
+    ],
+    "newly_failing": [
+      "T-22",
+      "T-35"
+    ],
+    "accepted": false,
+    "decision": "rolled back: fixed 2, broke 2 (needs more fixed than broken, and at most 1 broken)",
+    "calls": 0,
+    "tokens": 0,
+    "seconds": 0.8,
+    "definition_version": 1
+  },
+  {
+    "iteration": 2,
+    "categories": {
+      "hallucination": 8,
+      "prompt_defect": 4,
+      "wrong_refusal": 2
+    },
+    "selection": "prompt_defect is the largest group with a patch left (hallucination 8: menu used up), 4 of 14 failures; rewrite:style is the first untried patch on its menu (rewrite:style, rewrite:grounding_rules)",
+    "diagnosis": "All of the failures stem from the assistant either fabricating details that are not present in the catalogue (hallucination) or returning “no matching records” because the prompt asked for information that the catalogue does not contain (prompt defect). In each case the factual recall score was far below the required 60%, meaning the answers did not reflect any verifiable data from the provided CSV. The common thread is that the model did not correctly map the query to the catalogue rows and either invented values or gave a generic “no match” response instead of extracting real part numbers, prices, stock or terms.",
+    "patch": {
+      "category": "prompt_defect",
+      "field": "prompt_sections.style",
+      "old": "Professional, concise, and focused on the needs of purchase officers and fleet superintendents. Use plain text with simple tables for numeric data when appropriate. Keep responses brief and to the point, avoiding unnecessary detail.",
+      "new": "Professional, concise, and focused on purchase officers and fleet superintendents. Use plain text with simple tables for numeric data when appropriate. Prioritize retrieving factual information from the catalogue or known policy documents; if exact entries are missing, synthesize answers from related entries and clearly note any assumptions. Avoid generic \"no matching records\" replies; instead, provide the closest relevant data, indicate confidence levels, and suggest next steps for verification. Keep responses brief and to the point, avoiding unnecessary detail, while ensuring at least 60% factual recall for each query.",
+      "rationale": "Added guidance to synthesize closest relevant data instead of defaulting to \"no matching records\" and to note assumptions, improving fact recall.",
+      "targets": [
+        "T-02",
+        "T-05",
+        "T-09",
+        "T-11"
+      ]
+    },
+    "dev_before": "11/25 (44%)",
+    "dev_after": "12/25 (48%)",
+    "holdout_before": "6/11 (55%)",
+    "holdout_after": "7/11 (64%)",
+    "newly_passing": [
+      "T-07"
+    ],
+    "newly_failing": [],
+    "accepted": true,
+    "decision": "accepted: fixed 1, broke 0",
+    "calls": 0,
+    "tokens": 0,
+    "seconds": 0.8,
+    "definition_version": 1
+  },
+  {
+    "iteration": 3,
+    "categories": {
+      "hallucination": 7,
+      "prompt_defect": 4,
+      "wrong_refusal": 2
+    },
+    "selection": "wrong_refusal is the largest group with a patch left (hallucination 7, prompt_defect 4: menu used up), 2 of 13 failures; rewrite:refusal_policy is the first untried patch on its menu (rewrite:refusal_policy, min_score+0.07)",
+    "diagnosis": "All failures stem from the assistant either fabricating data that is not present in the catalogue or returning a generic “no matching records” response, resulting in fact‑recall scores well below the required 60 %. The hallucination cases (T‑01, T‑06, T‑10, T‑11, T‑18, T‑19, T‑21) invented prices, stock levels, lead times, or procedural details that the catalogue does not contain. The prompt‑defect cases (T‑02, T‑03, T‑05, T‑09, T‑18) suffered from missing or ambiguous query information, so the model could not locate any matching rows and produced empty answers. The single wrong‑refusal case (T‑29) incorrectly refused a non‑catalogue question instead of giving a proper refusal. Overall, the common issue is the model’s inability to reliably retrieve and cite factual catalogue data, leading to low recall and inappropriate responses.",
+    "patch": {
+      "category": "wrong_refusal",
+      "field": "prompt_sections.refusal_policy",
+      "old": "Politely decline any request to: place orders, negotiate with suppliers, provide or calculate customs duty rates for India, or convert totals from USD to INR unless the user explicitly asks for conversion. Respond with a brief apology and state that you can instead provide part compatibility, pricing, stock, lead‑time, supplier terms, or order total calculations in USD.\n\nThe documents do not contain information on the following. If asked, say the documents you have don't cover it and suggest who might help, without guessing:\n- Report customs duty for importing into India\n- Do not place orders or negotiate",
+      "new": "Refusal Policy: Politely refuse any request that involves placing orders, negotiating with suppliers, providing or calculating customs duty rates for India, or converting totals from USD to INR unless the user explicitly asks for a conversion. When refusing, give a brief apology and offer to help with permissible topics such as part compatibility, pricing, stock levels, lead‑time, supplier terms, or order total calculations in USD. If the user asks for information not covered by the documents (e.g., customs duties for India), state that the documents do not contain that information, do not guess, and suggest contacting the appropriate authority or supplier for assistance. Do not respond to unrelated queries (e.g., sports results) with catalogue‑related prompts; instead, refuse politely and redirect to allowed topics.\n\nThe documents do not contain information on the following. If asked, say the documents you have don't cover it and suggest who might help, without guessing:\n- Report customs duty for importing into India\n- Do not place orders or negotiate",
+      "rationale": "Added explicit refusal for unrelated queries and clarified the apology and redirection wording.",
+      "targets": [
+        "T-29",
+        "T-30"
+      ]
+    },
+    "dev_before": "12/25 (48%)",
+    "dev_after": "11/25 (44%)",
+    "holdout_before": "7/11 (64%)",
+    "holdout_after": "7/11 (64%) (not re-run, patch rolled back)",
+    "newly_passing": [
+      "T-29"
+    ],
+    "newly_failing": [
+      "T-07",
+      "T-22"
+    ],
+    "accepted": false,
+    "decision": "rolled back: fixed 1, broke 2 (needs more fixed than broken, and at most 1 broken)",
+    "calls": 0,
+    "tokens": 0,
+    "seconds": 0.4,
+    "definition_version": 2
+  }
+]

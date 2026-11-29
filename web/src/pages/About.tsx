@@ -126,7 +126,7 @@ export function About() {
           <div className="lg:pointer-events-auto lg:w-full">
             <AnimatePresence mode="wait">
               <motion.div key={step} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.45, ease: EASE }}>
+                transition={{ duration: 0.28, ease: EASE }}>
                 <Panel step={step} story={story.data} />
               </motion.div>
             </AnimatePresence>

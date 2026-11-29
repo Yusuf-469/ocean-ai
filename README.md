@@ -11,7 +11,7 @@ python -m forgeai run path/to/your/docs --brief path/to/brief.txt --out runs/my-
 ## Hosted app
 - [forgeai-seven-pied.vercel.app](https://forgeai-seven-pied.vercel.app): the full interface over the two recorded demo runs.
 - [Live chat with the two agents](https://ocean-ai-kevw6zb4qxvskg8gzxnuyw.streamlit.app) (Streamlit). It answers on
-  `openai/gpt-oss-20b`, not the graded `llama3.1:8b`, so answers can differ from the scored ones.
+  `openai/gpt-oss-20b`, not the graded `qwen3:8b`, so answers can differ from the scored ones.
 
 Starting new runs needs the backend; run it locally (below).
 
@@ -62,17 +62,19 @@ pytest
 | Role | Model | Where | Settings |
 |---|---|---|---|
 | Factory: requirements, tests, prompt sections, patches | `openai/gpt-oss-120b` | Groq | `FACTORY_MODEL` |
-| Agent: the forged assistant itself | `llama3.1:8b` | local Ollama | `AGENT_PROVIDER=ollama`, `OLLAMA_AGENT_MODEL` |
+| Agent: the forged assistant itself | `qwen3:8b` | local Ollama | `AGENT_PROVIDER=ollama`, `OLLAMA_AGENT_MODEL` |
 | Judge: grades answers, reviews drafted tests | `qwen/qwen3.8-27b` | Groq | `JUDGE_MODEL` |
 
 **Why three models on three quotas.** Groq's free tier allows each model 200k tokens a day. One procurement run
 needed 589k agent tokens (the agent answers ~36 tests per pass, over a baseline and up to 3 repair passes), 126k
 judge tokens and a few thousand factory tokens. No single free model can carry that, so the work is split by role:
-the agent runs locally with no daily cap, and the factory and the judge each have their own Groq quota. The judge is
-also a different model family from the agent, so it doesn't grade its own kind of answer.
+the agent runs locally with no daily cap, and the factory and the judge each have their own Groq quota. The judge and
+the agent are both Qwen models (a 27B judge, an 8B agent), so the judge may favour answers like its own; each report
+says so, and the consistency checks below are the guard. The first runs used `llama3.1:8b`, a different family, but
+it misused tools and misread the documents (see Demo runs).
 
 `AGENT_PROVIDER=groq` runs the agent on `AGENT_MODEL` (`openai/gpt-oss-20b` by default) instead, which fits a few
-chats a day but not a full run. With `LLM_PROVIDER=ollama` everything runs locally (`llama3.1:8b` and `qwen2.5:7b`).
+chats a day but not a full run. With `LLM_PROVIDER=ollama` everything runs locally (`qwen3:8b` and `qwen2.5:7b`).
 Every model call is cached on disk, so a re-run with unchanged prompts costs nothing.
 
 ## How a run works
@@ -137,17 +139,32 @@ Both demos use documents written for a fictional ship manager, Northwind Marine.
 
 Results, from `runs/*/scorecard.json`. Holdout is never used for repairs; the interval is a 95% Wilson interval.
 
-| Run | Tests | Dev before → after | Holdout before → after | Repairs | Stopped because |
+| Run | Tests | Dev before → after repairs | Holdout before → after | Repairs | All tests passed |
 |---|---|---|---|---|---|
-| HR policy assistant | 37 (26 dev, 11 holdout) | 20/26 → 20/26 | **5/11** (21–72%) | 2 tried, 0 kept | no untried patch left for the remaining failures |
-| Spare-parts procurement | 36 (25 dev, 11 holdout) | 11/25 → 12/25 | 6/11 → **7/11** (35–85%) | 3 tried, 1 kept (style section) | 3-iteration limit |
+| HR policy assistant | 37 (26 dev, 11 holdout) | 19/26 → 21/26 | 8/11 → **7/11** (35–85%) | 2 tried, 1 kept (grounding rules) | 28/37 |
+| Spare-parts procurement | 36 (25 dev, 11 holdout) | 19/25 → 19/25 | 7/11 → **7/11** (35–85%) | 2 tried, 0 kept | 26/36 |
 
-- Procurement attaches `csv_lookup` and `calculator`; 3 of its 4 calculation tests pass, and 29 of 36 answers used a tool.
-  HR attaches no tools, because no requirement needs one.
+**Why the agent model changed.** The first runs used `llama3.1:8b`, kept in `runs/before-qwen3/`. Reading every failure
+showed most were the model, not the pipeline: it searched the parts table for supplier terms that are in the PDFs and
+answered "no matching records", picked the wrong catalogue row, and misread policy text. Re-running the quality lab
+and repair loop with `qwen3:8b` on the **same tests and the same holdout** gave:
+
+| Run | llama3.1:8b final | qwen3:8b final |
+|---|---|---|
+| HR | dev 20/26, holdout 5/11, 25/37 overall | dev 21/26, holdout 7/11, 28/37 overall |
+| Procurement | dev 12/25, holdout 7/11, 19/36 overall | dev 19/25, holdout 7/11, 26/36 overall |
+
+The holdout gain is two questions for HR and none for procurement, within the width of an 11-question interval. In
+HR the kept repair raised dev (19 → 21) while holdout fell by one (8 → 7); the loop judges repairs on dev only, so it
+kept it, and the report says so.
+
+- Procurement attaches `csv_lookup` and `calculator`, but `qwen3:8b` mostly answers from catalogue rows that retrieval
+  already supplies: only 2 of 36 answers called a tool (29 with llama), and 2 of its 4 calculation tests pass (3 with
+  llama). HR attaches no tools, because no requirement needs one.
 - Each brief asks for one thing its documents don't cover (salary bands, customs duty). Both are found by the readiness
   check, written into the refusal policy, and declined at runtime.
-- Judge consistency on a re-judged sample: HR 28/29 fact verdicts and 11/11 grounding verdicts agree; procurement 33/34
-  and 9/10. Where code found a fact verbatim, the judge agreed 34/35 (HR) and 27/27 (procurement).
+- Judge consistency on a re-judged sample: HR 28/29 fact verdicts and 10/11 grounding verdicts agree; procurement 31/31
+  and 9/9. Where code found a fact verbatim, the judge agreed 31/31 (HR) and 43/43 (procurement).
 - The full reports, every test, every patch and every model call are in the run folders.
 
 ## Project layout
@@ -172,17 +189,17 @@ tests/         offline tests with a scripted fake model
 
 - The tests are written by a small model from the same documents the agent reads, so they share some of its blind spots.
   They measure retrieval and faithfulness well, and real users' phrasing less well.
-- 36–37 tests per run leaves 11 in holdout, so a 95% interval spans about 50 points (HR 21–72%, procurement 35–85%).
-  The holdout scores are honest but can't separate small improvements, and HR's holdout (5/11) is well below its dev
-  score (20/26).
-- The repair menu is small. In HR, two rewrites used up every patch for the remaining failure types, so the loop stopped
-  after two iterations with nothing kept.
+- 36–37 tests per run leaves 11 in holdout, so a 95% interval spans about 50 points (35–85% for both runs). The
+  holdout scores are honest but can't separate small improvements, and both sit below their dev scores (7/11 against
+  21/26 and 19/25).
+- The repair menu is small. Two rewrites used up every patch for the remaining failure types in both runs; HR kept one
+  (dev up, holdout down one), procurement kept none.
 - The judge model is not fully consistent with itself; the report states its agreement rate rather than hiding it.
   A blind sample of its verdicts is ready for hand-labelling in `runs/judge_audit/audit_sheet.md`; the labels are
   not filled in yet. Once they are, `python -m forgeai audit ... --score` measures how often the judge was right.
 - An uncached run takes about 20 minutes and most of a day's free judge quota (126k of 200k tokens), so a fresh
   run on a new brief fits once a day on the free tier. Cached re-runs are instant.
-- The agent runs on local Ollama. A hosted copy has to use `AGENT_PROVIDER=groq` for chat, and can't afford new
+- The agent runs on local Ollama (`qwen3:8b`). A hosted copy has to use `AGENT_PROVIDER=groq` for chat, and can't afford new
   full runs on the free tier.
 - A scanned PDF with no text layer is marked unreadable and skipped; there is no OCR.
 
@@ -191,6 +208,6 @@ tests/         offline tests with a scripted fake model
 - **Interface (Vercel):** `python -m api.export_static` snapshots the finished runs into `web/public/data/`, and
   `npm run build:static` builds the React app to read them instead of the API (`web/vercel.json` sets the build).
 - **Live chat (Streamlit Community Cloud):** `streamlit_app.py`, Python 3.11, secret `GROQ_API_KEY`. Neither host can
-  reach a local Ollama, so hosted chat answers on Groq (`openai/gpt-oss-20b`), not the graded `llama3.1:8b`.
+  reach a local Ollama, so hosted chat answers on Groq (`openai/gpt-oss-20b`), not the graded `qwen3:8b`.
 
 Starting new runs needs the full backend, which runs locally (a `Dockerfile` is included but not deployed).

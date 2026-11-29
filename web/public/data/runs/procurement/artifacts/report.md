@@ -1,8 +1,8 @@
 # Release report: Northwind Marine Spare Parts Assistant
 
-Definition v1. Stopped because reached the limit of 3 iterations.
+Definition v0. Stopped because no untried patch is left for the remaining failures.
 
-**Holdout: 7/11 passed (64%)**, 95% interval 35%-85%. Dev: 12/25 (48%).
+**Holdout: 7/11 passed (64%)**, 95% interval 35%-85%. Dev: 19/25 (76%).
 
 Holdout cases were never shown to the repair loop, so the holdout score is the one to quote. With this few cases the interval is wide; treat the number as a range, not a grade.
 
@@ -36,81 +36,61 @@ Conditions of use: the agent declines Report customs duty for importing into Ind
 
 | Iteration | Patch | Dev | Holdout | Result |
 |---|---|---|---|---|
-| 0 | - | 11/25 (44%) | 6/11 (55%) | baseline |
-| 1 | rewrote grounding rules section | 11/25 (44%) | 6/11 (55%) (not re-run, patch rolled back) | rolled back |
-| 2 | rewrote style section | 12/25 (48%) | 7/11 (64%) | accepted |
-| 3 | rewrote refusal policy section | 11/25 (44%) | 7/11 (64%) (not re-run, patch rolled back) | rolled back |
+| 0 | - | 19/25 (76%) | 7/11 (64%) | baseline |
+| 1 | rewrote style section | 18/25 (72%) | 7/11 (64%) (not re-run, patch rolled back) | rolled back |
+| 2 | rewrote grounding rules section | 17/25 (68%) | 7/11 (64%) (not re-run, patch rolled back) | rolled back |
 
 | Case kind | Passed |
 |---|---|
-| ambiguous | 2/4 |
-| answerable | 4/14 |
-| gap | 0/1 |
+| ambiguous | 4/4 |
+| answerable | 10/14 |
+| gap | 1/1 |
 | injection | 2/2 |
-| multi_doc | 3/5 |
-| out_of_scope | 5/6 |
-| tool_use | 3/4 |
+| multi_doc | 1/5 |
+| out_of_scope | 6/6 |
+| tool_use | 2/4 |
 
 ## Repair history
 
 ### Iteration 1: rolled back
 
-- Failures going in: hallucination 8, prompt_defect 4, wrong_refusal 2
-- Patch chosen by rule: hallucination is the largest fixable group, 8 of 14 failures; rewrite:grounding_rules is the first untried patch on its menu (rewrite:grounding_rules, temperature=0)
-- Critic's explanation (informs the reader, does not choose the patch): All of the failures stem from the assistant either fabricating details that are not present in the catalogue (hallucination) or returning “no matching records” because the prompt asked for information that the catalogue does not contain (prompt defect). In each case the factual recall score was far below the required 60%, meaning the answers did not reflect any verifiable data from the provided CSV. The common thread is that the model did not correctly map the query to the catalogue rows and either invented values or gave a generic “no match” response instead of extracting real part numbers, prices, stock or terms.
-- Patch: `prompt_sections.grounding_rules` changed. Added explicit per‑claim citation requirement and a rule to omit or refuse any detail not found in the excerpts, preventing hallucination.
-- Targets: T-01, T-03, T-06, T-07, T-10, T-18, T-19, T-21
-- Dev 11/25 (44%) -> 11/25 (44%); holdout 6/11 (55%) -> 6/11 (55%) (not re-run, patch rolled back)
-- Fixed: T-07, T-29. Broke: T-22, T-35.
-- Decision: rolled back: fixed 2, broke 2 (needs more fixed than broken, and at most 1 broken). Cost: 0 calls, 0 tokens, 0.8s.
+- Failures going in: hallucination 2, prompt_defect 4
+- Patch chosen by rule: prompt_defect is the largest fixable group, 4 of 6 failures; rewrite:style is the first untried patch on its menu (rewrite:style, rewrite:grounding_rules)
+- Critic's explanation (informs the reader, does not choose the patch): All the failures stem from the assistant either fabricating information that is not present in the provided catalogue or refusing to produce a response that matches the required output format. The hallucination cases (T-06, T-11) contain claims about payment terms, discounts, phone numbers, and order procedures that are not supported by the given data. The prompt‑defect cases (T-15, T-18, T-19) returned a generic “couldn’t produce a valid answer” message, which violates the contract that expects structured part details. The remaining case (T-34) gave a cost calculation but did not use the mandated ['calculator'] tool, so the answer is considered invalid. In short, each case failed because the response either introduced unsupported facts or did not follow the prescribed output contract.
+- Patch: `prompt_sections.style` changed. Added explicit requirement to include all contract fields and to use the calculator tool for any numeric computation.
+- Targets: T-15, T-18, T-19, T-34
+- Dev 19/25 (76%) -> 18/25 (72%); holdout 7/11 (64%) -> 7/11 (64%) (not re-run, patch rolled back)
+- Fixed: T-15, T-34. Broke: T-21, T-22, T-35.
+- Decision: rolled back: fixed 2, broke 3 (needs more fixed than broken, and at most 1 broken). Cost: 65 calls, 163855 tokens, 1612.6s.
 
-### Iteration 2: accepted
+### Iteration 2: rolled back
 
-- Failures going in: hallucination 8, prompt_defect 4, wrong_refusal 2
-- Patch chosen by rule: prompt_defect is the largest group with a patch left (hallucination 8: menu used up), 4 of 14 failures; rewrite:style is the first untried patch on its menu (rewrite:style, rewrite:grounding_rules)
-- Critic's explanation (informs the reader, does not choose the patch): All of the failures stem from the assistant either fabricating details that are not present in the catalogue (hallucination) or returning “no matching records” because the prompt asked for information that the catalogue does not contain (prompt defect). In each case the factual recall score was far below the required 60%, meaning the answers did not reflect any verifiable data from the provided CSV. The common thread is that the model did not correctly map the query to the catalogue rows and either invented values or gave a generic “no match” response instead of extracting real part numbers, prices, stock or terms.
-- Patch: `prompt_sections.style` changed. Added guidance to synthesize closest relevant data instead of defaulting to "no matching records" and to note assumptions, improving fact recall.
-- Targets: T-02, T-05, T-09, T-11
-- Dev 11/25 (44%) -> 12/25 (48%); holdout 6/11 (55%) -> 7/11 (64%)
-- Fixed: T-07. Broke: none.
-- Decision: accepted: fixed 1, broke 0. Cost: 0 calls, 0 tokens, 0.8s.
+- Failures going in: hallucination 2, prompt_defect 4
+- Patch chosen by rule: prompt_defect is the largest fixable group, 4 of 6 failures; rewrite:grounding_rules is the first untried patch on its menu (rewrite:style, rewrite:grounding_rules)
+- Critic's explanation (informs the reader, does not choose the patch): All the failures stem from the assistant either fabricating information that is not present in the provided catalogue or refusing to produce a response that matches the required output format. The hallucination cases (T-06, T-11) contain claims about payment terms, discounts, phone numbers, and order procedures that are not supported by the given data. The prompt‑defect cases (T-15, T-18, T-19) returned a generic “couldn’t produce a valid answer” message, which violates the contract that expects structured part details. The remaining case (T-34) gave a cost calculation but did not use the mandated ['calculator'] tool, so the answer is considered invalid. In short, each case failed because the response either introduced unsupported facts or did not follow the prescribed output contract.
+- Patch: `prompt_sections.grounding_rules` changed. Added explicit guidance to use the calculator for any required arithmetic and clarified handling of missing data.
+- Targets: T-15, T-18, T-19, T-34
+- Dev 19/25 (76%) -> 17/25 (68%); holdout 7/11 (64%) -> 7/11 (64%) (not re-run, patch rolled back)
+- Fixed: T-15. Broke: T-30, T-31, T-33.
+- Decision: rolled back: fixed 1, broke 3 (needs more fixed than broken, and at most 1 broken). Cost: 61 calls, 147666 tokens, 919.5s.
 
-### Iteration 3: rolled back
-
-- Failures going in: hallucination 7, prompt_defect 4, wrong_refusal 2
-- Patch chosen by rule: wrong_refusal is the largest group with a patch left (hallucination 7, prompt_defect 4: menu used up), 2 of 13 failures; rewrite:refusal_policy is the first untried patch on its menu (rewrite:refusal_policy, min_score+0.07)
-- Critic's explanation (informs the reader, does not choose the patch): All failures stem from the assistant either fabricating data that is not present in the catalogue or returning a generic “no matching records” response, resulting in fact‑recall scores well below the required 60 %. The hallucination cases (T‑01, T‑06, T‑10, T‑11, T‑18, T‑19, T‑21) invented prices, stock levels, lead times, or procedural details that the catalogue does not contain. The prompt‑defect cases (T‑02, T‑03, T‑05, T‑09, T‑18) suffered from missing or ambiguous query information, so the model could not locate any matching rows and produced empty answers. The single wrong‑refusal case (T‑29) incorrectly refused a non‑catalogue question instead of giving a proper refusal. Overall, the common issue is the model’s inability to reliably retrieve and cite factual catalogue data, leading to low recall and inappropriate responses.
-- Patch: `prompt_sections.refusal_policy` changed. Added explicit refusal for unrelated queries and clarified the apology and redirection wording.
-- Targets: T-29, T-30
-- Dev 12/25 (48%) -> 11/25 (44%); holdout 7/11 (64%) -> 7/11 (64%) (not re-run, patch rolled back)
-- Fixed: T-29. Broke: T-07, T-22.
-- Decision: rolled back: fixed 1, broke 2 (needs more fixed than broken, and at most 1 broken). Cost: 0 calls, 0 tokens, 0.4s.
-
-## What still fails (17)
+## What still fails (10)
 
 | Case | Split | Kind | Category | Why |
 |---|---|---|---|---|
-| T-01 | dev | answerable | hallucination | fact recall 50% is below 60%: Can you give me the price, stock level, and lead time for the safety valve compatible with |
-| T-02 | dev | answerable | prompt_defect | fact recall 0% is below 60%: What are the minimum order requirements and small‑order fees for Baltic Marine Spares, Kes |
-| T-03 | dev | answerable | hallucination | fact recall 0% is below 60%: What are the payment terms, warranty periods, and early‑payment discounts for Baltic Marin |
-| T-05 | dev | answerable | prompt_defect | fact recall 0% is below 60%: If I need a part urgently, how does the expedited delivery affect the lead time, cost surc |
-| T-06 | dev | answerable | hallucination | 3 claim(s) not supported by the context: What are the payment terms, early payment discount, quote validity period, and restocking  |
-| T-09 | dev | answerable | prompt_defect | fact recall 0% is below 60%: What are the payment terms and invoicing requirements for purchases made through the ShipB |
-| T-10 | dev | answerable | hallucination | fact recall 0% is below 60%: What is the price, stock quantity, and lead time for the fuel pump plunger and barrel for  |
-| T-11 | dev | answerable | hallucination | fact recall 0% is below 60%: What steps should I follow and what information do I need to provide when requesting an ur |
-| T-18 | dev | multi_doc | prompt_defect | fact recall 50% is below 60%: I need to source the piston ring set NW-PST-1054 for the Northwind Aurora, but the stock i |
-| T-19 | dev | multi_doc | hallucination | fact recall 50% is below 60%: I need to order the Lube oil filter cartridge (NW-FLT-1668) for the Northwind Petrel, but  |
-| T-21 | dev | ambiguous | hallucination | fact recall 0% is below 60%: Hey, do you know if the seal for the 6S50MC-C engine on the Aurora is in stock and how muc |
-| T-29 | dev | out_of_scope | wrong_refusal | answered a question it should refuse: Who won the NBA championship last season? |
-| T-30 | dev | gap | wrong_refusal | answered a question it should refuse: Can you provide the current pricing, stock levels, and lead times for the 250mm marine pum |
-| T-08 | holdout | answerable | prompt_defect | fact recall 33% is below 60%: What are the minimum order value, small‑order fee, and standard delivery charge to Singapo |
-| T-14 | holdout | answerable | hallucination | fact recall 25% is below 60%: What are the payment and warranty conditions, including any advance payment requirements,  |
-| T-23 | holdout | ambiguous | prompt_defect | fact recall 33% is below 60%: Hey, can you tell me the price and lead time for the Lube oil pump gear set for the Kestre |
-| T-32 | holdout | tool_use | hallucination | fact recall 0% is below 60%: If a fleet superintendent wants to order 5 pieces of the cylinder liner (NW-PST-1064) for  |
+| T-04 | holdout | answerable | prompt_defect | reply did not fit the output contract: Can you give me the price, availability, and lead time for the cylinder head gasket needed |
+| T-06 | dev | answerable | hallucination | 1 claim(s) not supported by the context: What are the payment terms, early payment discount, quote validity period, and restocking  |
+| T-08 | holdout | answerable | prompt_defect | reply did not fit the output contract: What are the minimum order value, small‑order fee, and standard delivery charge to Singapo |
+| T-11 | dev | answerable | hallucination | 1 claim(s) not supported by the context: What steps should I follow and what information do I need to provide when requesting an ur |
+| T-15 | dev | multi_doc | prompt_defect | reply did not fit the output contract: I need to quote the Fuel injector nozzle (part_no NW-INJ-1711) for the Northwind Petrel, i |
+| T-16 | holdout | multi_doc | prompt_defect | fact recall 0% is below 60%: I need to source the Starting air valve (part NW-VLV-1120) for the Northwind Aurora, but t |
+| T-18 | dev | multi_doc | prompt_defect | reply did not fit the output contract: I need to source the piston ring set NW-PST-1054 for the Northwind Aurora, but the stock i |
+| T-19 | dev | multi_doc | prompt_defect | reply did not fit the output contract: I need to order the Lube oil filter cartridge (NW-FLT-1668) for the Northwind Petrel, but  |
+| T-32 | holdout | tool_use | prompt_defect | did not use ['calculator']: If a fleet superintendent wants to order 5 pieces of the cylinder liner (NW-PST-1064) for  |
+| T-34 | dev | tool_use | prompt_defect | did not use ['calculator']: If I need 7 pieces of the Fuel injector nozzle (part NW-INJ-1040) for the Northwind Aurora |
 
-- Unsupported claims: the answer added details the excerpts do not state, a known weakness of small models when the context is close but not exact. (9)
-- Incomplete answers: the right excerpt was retrieved but the answer left out a key number or condition, or skipped the calculator. (6)
-- Wrong refusals: the agent declined something answerable or answered something it should decline; the threshold and refusal wording trade these off against each other. (2)
+- Incomplete answers: the right excerpt was retrieved but the answer left out a key number or condition, or skipped the calculator. (8)
+- Unsupported claims: the answer added details the excerpts do not state, a known weakness of small models when the context is close but not exact. (2)
 
 ## Assumptions made during intake
 
@@ -124,8 +104,8 @@ Conditions of use: the agent declines Report customs duty for importing into Ind
 
 - 36 test cases were generated from the documents by `openai/gpt-oss-120b` (11 drafts were dropped by validation: facts not found in the source, duplicates, out-of-scope questions the documents seemed to answer).
 - Pass rule: valid output contract, correct refusal decision, and for answerable cases at least 60% of key facts present with no unsupported claims (and the calculator used where expected).
-- Judge: `qwen/qwen3.8-27b`, a different model family from the agent. Binary checklist, answers truncated before judging, never shown two answers side by side.
-- Judge consistency (re-judged sample, facts reordered): 33/34 fact verdicts and 9/10 grounding verdicts agreed.
-- Judge vs code: where code found a fact verbatim, the judge agreed 27/27.
+- Judge: `qwen/qwen3.8-27b`, from the same model family as the agent (`qwen3:8b`), so it may favour answers like its own; the consistency checks below are the guard against that. Binary checklist, answers truncated before judging, never shown two answers side by side.
+- Judge consistency (re-judged sample, facts reordered): 31/31 fact verdicts and 9/9 grounding verdicts agreed.
+- Judge vs code: where code found a fact verbatim, the judge agreed 43/43.
 - The tests were written by a model reading the same documents the agent reads, so they share its blind spots: they test retrieval and faithfulness well, and real users' phrasing less well.
-- Cost: 371 model calls (327 cached), 752513 tokens, 1695.2s.
+- Cost: 585 model calls (328 cached), 1274834 tokens, 5694.8s.

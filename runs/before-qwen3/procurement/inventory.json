@@ -1,0 +1,66 @@
+[
+  {
+    "name": "catalogue.csv",
+    "kind": "csv",
+    "status": "ok",
+    "detail": "",
+    "pages": 0,
+    "rows": 79,
+    "columns": [
+      "part_no",
+      "description",
+      "category",
+      "engine_maker",
+      "engine_model",
+      "vessel",
+      "supplier",
+      "unit_price_usd",
+      "unit",
+      "lead_time_days",
+      "stock_qty"
+    ],
+    "chars": 11571,
+    "sha256": "642a574352402276711fd104320fc9282615a67da7b09c11be2d0ea4d1f850f7",
+    "headings": []
+  },
+  {
+    "name": "delivery_moq_policy.pdf",
+    "kind": "pdf",
+    "status": "ok",
+    "detail": "",
+    "pages": 1,
+    "rows": 0,
+    "columns": [],
+    "chars": 2041,
+    "sha256": "93d3b5630f85417e16d1ef262d6f74c44f387fbb4074c4bc962a93165cfd5cff",
+    "headings": [
+      "Policy",
+      "1. Minimum Orders",
+      "2. Delivery Charges to Port",
+      "3. Expedited Delivery",
+      "4. Delivery to a Vessel at Anchorage",
+      "5. Out-of-Stock Parts",
+      "6. Urgent Requests"
+    ]
+  },
+  {
+    "name": "supplier_terms.pdf",
+    "kind": "pdf",
+    "status": "ok",
+    "detail": "",
+    "pages": 2,
+    "rows": 0,
+    "columns": [],
+    "chars": 2069,
+    "sha256": "ede14fba4805dfd683c43cb366621a3717b5190ec7ea3b7b9238fc398363fe2d",
+    "headings": [
+      "Northwind Marine - Supplier Terms Summary",
+      "1. General",
+      "2. Baltic Marine Spares AS",
+      "3. Kestrel Engineering Supply Ltd",
+      "4. Orient Seaparts Pte Ltd",
+      "5. Hanse Pumps & Valves GmbH",
+      "6. Disputes"
+    ]
+  }
+]

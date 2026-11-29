@@ -17,7 +17,7 @@ class Workshop:
     settings: Settings
     llm: LLM  # the agent's own model: the forged agent runs on it
     factory: LLM  # writes requirements, test cases, prompt sections and patches
-    judge: LLM  # a different model family, used only for grading
+    judge: LLM  # a separate, larger model, used only for grading
     embedder: object
 
     def ask(self, prompt_id: str, schema: type[BaseModel] | None = None, *, model: LLM | None = None,

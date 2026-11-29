@@ -3,8 +3,9 @@
 Deterministic checks (no model involved):
   contract_valid, refusal_correct, retrieval_hit, citation_valid, tools_ok,
   and fact recall by exact or numeric match.
-The LLM judge runs only on answered cases with key facts. It is a different
-model family from the agent (self-preference), gets a binary checklist instead
+The LLM judge runs only on answered cases with key facts. It is a separate,
+larger model than the agent (the report says when they share a family, since a judge
+may favour its own kind of answer), gets a binary checklist instead
 of a 1-10 score (verbosity, drift), never compares two answers (position), and
 sees the answer cut to a fixed length.
 

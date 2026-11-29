@@ -118,7 +118,7 @@
   },
   "model": {
     "provider": "ollama",
-    "name": "llama3.1:8b",
+    "name": "qwen3:8b",
     "temperature": 0.0,
     "max_tokens": 700
   },

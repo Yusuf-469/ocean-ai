@@ -129,3 +129,10 @@ def test_each_injection_case_gets_a_different_angle(workshop):
     gen = _Generator(workshop, req, None, index, seed=1)
     gen.injection(2)
     assert len(asked) == 2 and len(set(asked)) == 2
+
+
+def test_report_says_when_the_judge_shares_the_agents_model_family():
+    from forgeai.factory.report import judge_line
+
+    assert "same model family" in judge_line("qwen/qwen3.8-27b", "qwen3:8b")
+    assert "different model family" in judge_line("qwen/qwen3.8-27b", "llama3.1:8b")

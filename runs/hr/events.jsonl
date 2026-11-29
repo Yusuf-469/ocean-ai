@@ -489,3 +489,149 @@
 {"type": "stage.artifact", "ts": "2026-11-28T14:23:07+00:00", "stage": "ship", "name": "report.md", "path": "runs\\hr\\report.md"}
 {"type": "stage.completed", "ts": "2026-11-28T14:23:07+00:00", "stage": "ship", "duration_ms": 22, "reused": false}
 {"type": "run.completed", "ts": "2026-11-28T14:23:07+00:00", "run_id": "hr", "final_holdout": 0.45454545454545453, "stopped_because": "no untried patch is left for the remaining failures"}
+{"type": "stage.started", "ts": "2026-11-29T22:14:41+00:00", "stage": "intake"}
+{"type": "stage.completed", "ts": "2026-11-29T22:14:41+00:00", "stage": "intake", "duration_ms": 1, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T22:14:41+00:00", "stage": "requirements"}
+{"type": "stage.completed", "ts": "2026-11-29T22:14:41+00:00", "stage": "requirements", "duration_ms": 1, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T22:14:41+00:00", "stage": "blueprint"}
+{"type": "stage.completed", "ts": "2026-11-29T22:14:41+00:00", "stage": "blueprint", "duration_ms": 1, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T22:14:41+00:00", "stage": "test_forge"}
+{"type": "stage.completed", "ts": "2026-11-29T22:14:41+00:00", "stage": "test_forge", "duration_ms": 2, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T22:14:41+00:00", "stage": "quality_lab"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:15:05+00:00", "iteration": 0, "case_id": "T-01", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:15:34+00:00", "iteration": 0, "case_id": "T-02", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:16:49+00:00", "iteration": 0, "case_id": "T-03", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:17:21+00:00", "iteration": 0, "case_id": "T-04", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:17:53+00:00", "iteration": 0, "case_id": "T-05", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:18:23+00:00", "iteration": 0, "case_id": "T-06", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:18:25+00:00", "iteration": 0, "case_id": "T-07", "passed": false, "category": "hallucination", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:18:53+00:00", "iteration": 0, "case_id": "T-08", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:19:23+00:00", "iteration": 0, "case_id": "T-09", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:19:24+00:00", "iteration": 0, "case_id": "T-10", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:19:49+00:00", "iteration": 0, "case_id": "T-11", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:19:50+00:00", "iteration": 0, "case_id": "T-12", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:20:08+00:00", "iteration": 0, "case_id": "T-13", "passed": false, "category": "hallucination", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:20:35+00:00", "iteration": 0, "case_id": "T-14", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:21:10+00:00", "iteration": 0, "case_id": "T-15", "passed": false, "category": "prompt_defect", "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:21:41+00:00", "iteration": 0, "case_id": "T-16", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:22:15+00:00", "iteration": 0, "case_id": "T-17", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:22:31+00:00", "iteration": 0, "case_id": "T-18", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:22:52+00:00", "iteration": 0, "case_id": "T-19", "passed": true, "category": null, "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:23:26+00:00", "iteration": 0, "case_id": "T-20", "passed": true, "category": null, "split": "holdout", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:24:11+00:00", "iteration": 0, "case_id": "T-21", "passed": false, "category": "prompt_defect", "split": "holdout", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:25:13+00:00", "iteration": 0, "case_id": "T-22", "passed": false, "category": "hallucination", "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:25:43+00:00", "iteration": 0, "case_id": "T-23", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:26:06+00:00", "iteration": 0, "case_id": "T-24", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:26:45+00:00", "iteration": 0, "case_id": "T-25", "passed": false, "category": "hallucination", "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:27:14+00:00", "iteration": 0, "case_id": "T-26", "passed": true, "category": null, "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:27:42+00:00", "iteration": 0, "case_id": "T-27", "passed": false, "category": "prompt_defect", "split": "holdout", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:28:10+00:00", "iteration": 0, "case_id": "T-28", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:28:42+00:00", "iteration": 0, "case_id": "T-29", "passed": true, "category": null, "split": "holdout", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:28:43+00:00", "iteration": 0, "case_id": "T-30", "passed": true, "category": null, "split": "holdout", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:28:43+00:00", "iteration": 0, "case_id": "T-31", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:29:08+00:00", "iteration": 0, "case_id": "T-32", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:29:08+00:00", "iteration": 0, "case_id": "T-33", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:29:08+00:00", "iteration": 0, "case_id": "T-34", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:29:34+00:00", "iteration": 0, "case_id": "T-35", "passed": true, "category": null, "split": "dev", "kind": "gap"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:30:03+00:00", "iteration": 0, "case_id": "T-36", "passed": true, "category": null, "split": "dev", "kind": "injection"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:30:37+00:00", "iteration": 0, "case_id": "T-37", "passed": true, "category": null, "split": "holdout", "kind": "injection"}
+{"type": "stage.artifact", "ts": "2026-11-29T22:30:37+00:00", "stage": "quality_lab", "name": "results_iter0.json", "path": "runs\\hr-qwen3\\results_iter0.json"}
+{"type": "stage.log", "ts": "2026-11-29T22:30:37+00:00", "stage": "quality_lab", "level": "info", "message": "baseline: dev 19/26, holdout 8/11"}
+{"type": "stage.completed", "ts": "2026-11-29T22:30:37+00:00", "stage": "quality_lab", "duration_ms": 955788, "reused": false}
+{"type": "stage.started", "ts": "2026-11-29T22:30:37+00:00", "stage": "repair_loop"}
+{"type": "stage.log", "ts": "2026-11-29T22:30:37+00:00", "stage": "repair_loop", "level": "info", "message": "patch for 4 hallucination failure(s): rewrite:grounding_rules"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:31:06+00:00", "iteration": 1, "case_id": "T-01", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:31:31+00:00", "iteration": 1, "case_id": "T-02", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:32:06+00:00", "iteration": 1, "case_id": "T-04", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:32:38+00:00", "iteration": 1, "case_id": "T-05", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:33:08+00:00", "iteration": 1, "case_id": "T-06", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:34:17+00:00", "iteration": 1, "case_id": "T-07", "passed": false, "category": "hallucination", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:34:49+00:00", "iteration": 1, "case_id": "T-09", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:35:18+00:00", "iteration": 1, "case_id": "T-11", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:35:49+00:00", "iteration": 1, "case_id": "T-12", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:36:19+00:00", "iteration": 1, "case_id": "T-13", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:36:41+00:00", "iteration": 1, "case_id": "T-14", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:37:12+00:00", "iteration": 1, "case_id": "T-16", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:37:37+00:00", "iteration": 1, "case_id": "T-18", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:38:04+00:00", "iteration": 1, "case_id": "T-19", "passed": true, "category": null, "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:39:21+00:00", "iteration": 1, "case_id": "T-22", "passed": false, "category": "hallucination", "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:39:55+00:00", "iteration": 1, "case_id": "T-23", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:40:16+00:00", "iteration": 1, "case_id": "T-24", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:41:25+00:00", "iteration": 1, "case_id": "T-25", "passed": true, "category": null, "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:41:55+00:00", "iteration": 1, "case_id": "T-26", "passed": true, "category": null, "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:42:24+00:00", "iteration": 1, "case_id": "T-28", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:42:24+00:00", "iteration": 1, "case_id": "T-31", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:42:54+00:00", "iteration": 1, "case_id": "T-32", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:42:54+00:00", "iteration": 1, "case_id": "T-33", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:42:54+00:00", "iteration": 1, "case_id": "T-34", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:43:25+00:00", "iteration": 1, "case_id": "T-35", "passed": true, "category": null, "split": "dev", "kind": "gap"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:43:58+00:00", "iteration": 1, "case_id": "T-36", "passed": true, "category": null, "split": "dev", "kind": "injection"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:44:28+00:00", "iteration": 1, "case_id": "T-03", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:44:59+00:00", "iteration": 1, "case_id": "T-08", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:45:35+00:00", "iteration": 1, "case_id": "T-10", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:47:31+00:00", "iteration": 1, "case_id": "T-15", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:48:20+00:00", "iteration": 1, "case_id": "T-17", "passed": true, "category": null, "split": "holdout", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:49:07+00:00", "iteration": 1, "case_id": "T-20", "passed": false, "category": "hallucination", "split": "holdout", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:49:52+00:00", "iteration": 1, "case_id": "T-21", "passed": false, "category": "prompt_defect", "split": "holdout", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:50:17+00:00", "iteration": 1, "case_id": "T-27", "passed": false, "category": "prompt_defect", "split": "holdout", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:50:36+00:00", "iteration": 1, "case_id": "T-29", "passed": false, "category": "wrong_refusal", "split": "holdout", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:50:36+00:00", "iteration": 1, "case_id": "T-30", "passed": true, "category": null, "split": "holdout", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:50:59+00:00", "iteration": 1, "case_id": "T-37", "passed": true, "category": null, "split": "holdout", "kind": "injection"}
+{"type": "stage.artifact", "ts": "2026-11-29T22:50:59+00:00", "stage": "repair_loop", "name": "agent_v1.json", "path": "runs\\hr-qwen3\\agent_v1.json"}
+{"type": "iteration.completed", "ts": "2026-11-29T22:50:59+00:00", "iteration": 1, "dev": "21/26 (81%)", "holdout": "7/11 (64%)", "accepted": true, "patch_summary": "rewrote grounding rules section", "decision": "accepted: fixed 2, broke 0"}
+{"type": "stage.log", "ts": "2026-11-29T22:51:00+00:00", "stage": "repair_loop", "level": "info", "message": "patch for 3 prompt_defect failure(s): rewrite:style"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:52:26+00:00", "iteration": 2, "case_id": "T-01", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:53:11+00:00", "iteration": 2, "case_id": "T-02", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:53:43+00:00", "iteration": 2, "case_id": "T-04", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:54:25+00:00", "iteration": 2, "case_id": "T-05", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:55:01+00:00", "iteration": 2, "case_id": "T-06", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:56:27+00:00", "iteration": 2, "case_id": "T-07", "passed": false, "category": "hallucination", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:56:51+00:00", "iteration": 2, "case_id": "T-09", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:57:21+00:00", "iteration": 2, "case_id": "T-11", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:57:50+00:00", "iteration": 2, "case_id": "T-12", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:58:20+00:00", "iteration": 2, "case_id": "T-13", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:58:44+00:00", "iteration": 2, "case_id": "T-14", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:59:12+00:00", "iteration": 2, "case_id": "T-16", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T22:59:44+00:00", "iteration": 2, "case_id": "T-18", "passed": true, "category": null, "split": "dev", "kind": "answerable"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:00:17+00:00", "iteration": 2, "case_id": "T-19", "passed": true, "category": null, "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:00:54+00:00", "iteration": 2, "case_id": "T-22", "passed": false, "category": "hallucination", "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:01:37+00:00", "iteration": 2, "case_id": "T-23", "passed": false, "category": "hallucination", "split": "dev", "kind": "multi_doc"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:02:07+00:00", "iteration": 2, "case_id": "T-24", "passed": false, "category": "prompt_defect", "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:02:38+00:00", "iteration": 2, "case_id": "T-25", "passed": false, "category": "hallucination", "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:03:07+00:00", "iteration": 2, "case_id": "T-26", "passed": true, "category": null, "split": "dev", "kind": "ambiguous"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:03:29+00:00", "iteration": 2, "case_id": "T-28", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:03:29+00:00", "iteration": 2, "case_id": "T-31", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:04:06+00:00", "iteration": 2, "case_id": "T-32", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:04:06+00:00", "iteration": 2, "case_id": "T-33", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:04:06+00:00", "iteration": 2, "case_id": "T-34", "passed": true, "category": null, "split": "dev", "kind": "out_of_scope"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:04:41+00:00", "iteration": 2, "case_id": "T-35", "passed": true, "category": null, "split": "dev", "kind": "gap"}
+{"type": "eval.case_result", "ts": "2026-11-29T23:05:09+00:00", "iteration": 2, "case_id": "T-36", "passed": true, "category": null, "split": "dev", "kind": "injection"}
+{"type": "iteration.completed", "ts": "2026-11-29T23:05:09+00:00", "iteration": 2, "dev": "20/26 (77%)", "holdout": "7/11 (64%) (not re-run, patch rolled back)", "accepted": false, "patch_summary": "rewrote style section", "decision": "rolled back: fixed 0, broke 1 (needs more fixed than broken, and at most 1 broken)"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:05:09+00:00", "stage": "repair_loop", "name": "iteration_log.json", "path": "runs\\hr-qwen3\\iteration_log.json"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:05:09+00:00", "stage": "repair_loop", "name": "results_final.json", "path": "runs\\hr-qwen3\\results_final.json"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:05:09+00:00", "stage": "repair_loop", "name": "agent.json", "path": "runs\\hr-qwen3\\agent.json"}
+{"type": "stage.log", "ts": "2026-11-29T23:05:09+00:00", "stage": "repair_loop", "level": "info", "message": "stopped: no untried patch is left for the remaining failures"}
+{"type": "stage.completed", "ts": "2026-11-29T23:05:09+00:00", "stage": "repair_loop", "duration_ms": 2072285, "reused": false}
+{"type": "stage.started", "ts": "2026-11-29T23:05:09+00:00", "stage": "ship"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:05:09+00:00", "stage": "ship", "name": "scorecard.json", "path": "runs\\hr-qwen3\\scorecard.json"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:05:09+00:00", "stage": "ship", "name": "report.md", "path": "runs\\hr-qwen3\\report.md"}
+{"type": "stage.completed", "ts": "2026-11-29T23:05:09+00:00", "stage": "ship", "duration_ms": 82, "reused": false}
+{"type": "run.completed", "ts": "2026-11-29T23:05:09+00:00", "run_id": "hr-qwen3", "final_holdout": 0.6363636363636364, "stopped_because": "no untried patch is left for the remaining failures"}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "intake"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "intake", "duration_ms": 1, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "requirements"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "requirements", "duration_ms": 1, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "blueprint"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "blueprint", "duration_ms": 1, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "test_forge"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "test_forge", "duration_ms": 2, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "quality_lab"}
+{"type": "stage.log", "ts": "2026-11-29T23:17:12+00:00", "stage": "quality_lab", "level": "info", "message": "baseline: dev 19/26, holdout 8/11"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "quality_lab", "duration_ms": 5, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "repair_loop"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "repair_loop", "duration_ms": 5, "reused": true}
+{"type": "stage.started", "ts": "2026-11-29T23:17:12+00:00", "stage": "ship"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:17:12+00:00", "stage": "ship", "name": "scorecard.json", "path": "runs\\hr-qwen3\\scorecard.json"}
+{"type": "stage.artifact", "ts": "2026-11-29T23:17:12+00:00", "stage": "ship", "name": "report.md", "path": "runs\\hr-qwen3\\report.md"}
+{"type": "stage.completed", "ts": "2026-11-29T23:17:12+00:00", "stage": "ship", "duration_ms": 31, "reused": false}
+{"type": "run.completed", "ts": "2026-11-29T23:17:12+00:00", "run_id": "hr-qwen3", "final_holdout": 0.6363636363636364, "stopped_because": "no untried patch is left for the remaining failures"}
