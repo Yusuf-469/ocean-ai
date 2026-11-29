@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, FileText, Upload } from "lucide-react";
 import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../lib/api";
+import { api, CHAT_URL, REPO, STATIC, STATIC_NOTE } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 
 interface DocRecord { name: string; kind: string; status: string; detail: string; pages: number; rows: number; chars: number }
@@ -72,6 +72,12 @@ export function NewRun() {
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-[40px] font-semibold leading-[44px]">Start a forge run</h1>
+          {STATIC && (
+            <p role="note" className="rounded-panel border border-seam bg-bulkhead p-3 text-[14px] text-paper-dim">
+              {STATIC_NOTE} {CHAT_URL ? <a className="underline underline-offset-4 text-paper" href={CHAT_URL}>Chat with the agents on the live demo</a>
+                : <a className="underline underline-offset-4 text-paper" href={REPO}>Run it yourself</a>}.
+            </p>
+          )}
           <p className="mt-2 text-paper-dim">One paragraph about the assistant you need, and the documents it should know.</p>
         </div>
 

@@ -1,7 +1,7 @@
 import { Flag, Send, ShieldOff, Wrench, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AgentCard, api, Retrieved, Turn } from "../lib/api";
+import { AgentCard, api, CHAT_URL, REPO, Retrieved, STATIC, STATIC_NOTE, Turn } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 
 interface Message { role: "user" | "assistant"; content: string; turn?: Turn; flagged?: boolean }
@@ -85,6 +85,12 @@ function Conversation({ agent }: { agent: AgentCard }) {
   return (
     <section className="flex min-h-[70vh] flex-col rounded-panel border border-seam bg-bulkhead" aria-label="Conversation">
       <div className="flex-1 space-y-5 overflow-y-auto p-4" aria-live="polite">
+        {STATIC && (
+          <p role="note" className="rounded-panel border border-seam bg-bulkhead p-3 text-[14px] text-paper-dim">
+            {STATIC_NOTE} {CHAT_URL ? <a className="underline underline-offset-4 text-paper" href={CHAT_URL}>Chat with the agents on the live demo</a>
+              : <a className="underline underline-offset-4 text-paper" href={REPO}>Run it yourself</a>}.
+          </p>
+        )}
         {messages.length === 0 && <p className="text-paper-dim">Ask {agent.name} something from its documents, or something it should decline.</p>}
         {messages.map((m, i) => m.role === "user" ? (
           <p key={i} className="ml-auto max-w-[80%] rounded-panel bg-hull px-3 py-2">{m.content}</p>

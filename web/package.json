@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:static": "tsc -b && vite build --mode static"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.1.0",

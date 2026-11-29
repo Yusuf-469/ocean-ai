@@ -187,6 +187,11 @@ tests/         offline tests with a scripted fake model
 release report) and chats with their shipped agents. Deploy it from share.streamlit.io with Python 3.11 and the
 secret `GROQ_API_KEY`. Community Cloud serves only the Streamlit port, so the React app and new runs stay local.
 
+**The real UI, free (Vercel).** `python -m api.export_static` snapshots the finished runs into `web/public/data/`;
+`npm run build:static` builds the React app to read them instead of the API. Import the repo on Vercel with root
+directory `web` (`web/vercel.json` sets the build). Every page, the 3D forge line and the release certificates work;
+new runs and live chat need the backend, so those pages say so (set `VITE_CHAT_URL` to link the Streamlit chat).
+
 **Full app (Docker).** `Dockerfile` builds one container (FastAPI serving the React build) on port 7860 for any
 Docker host (Hugging Face Docker Spaces now need a paid plan). Set `GROQ_API_KEY`, and `FORGE_ACCESS_CODE` so
 visitors can browse and chat but can't start runs that use up the API quota.

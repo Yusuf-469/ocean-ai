@@ -59,8 +59,27 @@ export interface AgentCard {
   holdout: Score | null;
 }
 
+// Static build (npm run build:static): no server, the finished runs are files from `python -m api.export_static`.
+export const STATIC = import.meta.env.VITE_STATIC === "1";
+export const REPO = "https://github.com/Yusuf-469/ocean-ai";
+// where live chat is hosted (the Streamlit showcase), if anywhere
+export const CHAT_URL: string | undefined = import.meta.env.VITE_CHAT_URL;
+export const STATIC_NOTE = "This hosted copy shows the recorded demo runs. New runs and live chat need the backend, which runs locally.";
+
+function staticUrl(url: string): string {
+  const path = url.replace(/^\/api\//, "");
+  const artifact = /^runs\/([^/]+)\/artifacts\/(.+)$/.exec(path);
+  if (artifact) {
+    const [, id, name] = artifact;
+    return `/data/runs/${id}/artifacts/${/\.(md|txt)$/.test(name) ? name : `${name}.json`}`;
+  }
+  if (/^runs\/[^/]+$/.test(path)) return `/data/${path}/summary.json`;
+  return `/data/${path}.json`; // runs, demos, agents, runs/{id}/artifacts
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  if (STATIC && init?.method === "POST") throw new Error(STATIC_NOTE);
+  const response = await fetch(STATIC ? staticUrl(url) : url, init);
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try {
@@ -93,7 +112,7 @@ export const api = {
   chat: (id: string, question: string, history: { role: string; content: string }[]) =>
     request<Turn>(`/api/agents/${id}/chat`, post({ question, history })),
   flag: (id: string, question: string, answer: string) => request(`/api/agents/${id}/flag`, post({ question, answer })),
-  downloadUrl: (id: string) => `/api/runs/${id}/download`,
+  downloadUrl: (id: string) => (STATIC ? `${REPO}/tree/main/runs/${id}` : `/api/runs/${id}/download`),
 };
 
 export const pct = (s: Score | null | undefined) => (s && s.total ? Math.round((100 * s.passed) / s.total) : null);

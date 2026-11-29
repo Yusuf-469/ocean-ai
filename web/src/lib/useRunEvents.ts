@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ForgeEvent, Stage, STAGES, StageState } from "./api";
+import { ForgeEvent, Stage, STAGES, STATIC, StageState } from "./api";
 
 // Replays a run's events.jsonl over SSE and keeps following it while the run is live.
 // A finished run and a live run that has finished produce identical state.
@@ -10,6 +10,18 @@ export function useRunEvents(runId: string) {
   useEffect(() => {
     setEvents([]);
     setConnection("connecting");
+    if (STATIC) { // recorded run: read the whole log once, same end state as a finished SSE replay
+      let cancelled = false;
+      fetch(`/data/runs/${runId}/events.jsonl`)
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${r.status}`))))
+        .then((text) => {
+          if (cancelled) return;
+          setEvents(text.split("\n").filter(Boolean).map((line) => JSON.parse(line)));
+          setConnection("ended");
+        })
+        .catch(() => !cancelled && setConnection("lost"));
+      return () => { cancelled = true; };
+    }
     const source = new EventSource(`/api/runs/${runId}/events`);
     const buffer: ForgeEvent[] = [];
     let flush = 0;
