@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { ForgeEvent, Stage, STAGES, StageState } from "../lib/api";
 import { Status } from "./Status";
 
@@ -50,15 +51,18 @@ export function StageRail({ stages, selected, onSelect, tiles }: StageRailProps)
 // One tile per scored case. This is the only progress bar in the app, and it is literal.
 function CaseStrip({ tiles }: { tiles: ForgeEvent[] }) {
   const passed = tiles.filter((t) => t.passed).length;
+  const seen = useRef(0); // tiles already on screen; only newcomers animate, in arrival order
+  const before = seen.current;
+  useEffect(() => { seen.current = tiles.length; });
   return (
     <div className="hidden px-3 pb-2 pl-10 lg:block">
-      <div className="flex flex-wrap gap-[3px]" role="img" aria-label={`${passed} of ${tiles.length} tests passed so far`}>
-        {tiles.map((t) => (
+      <div className="flex flex-wrap gap-[3px] [perspective:400px]" role="img" aria-label={`${passed} of ${tiles.length} tests passed so far`}>
+        {tiles.map((t, i) => (
           <motion.span
             key={`${t.iteration}-${t.case_id}`}
             initial={{ rotateY: 90, opacity: 0 }}
             animate={{ rotateY: 0, opacity: 1 }}
-            transition={{ duration: 0.24 }}
+            transition={{ duration: 0.24, delay: i >= before ? Math.min(i - before, 40) * 0.02 : 0 }}
             title={`${t.case_id}: ${t.passed ? "passed" : `failed (${t.category ?? "?"})`}`}
             className={`h-2.5 w-2.5 rounded-[2px] ${t.passed ? "bg-verified" : "bg-oxide"}`}
           />

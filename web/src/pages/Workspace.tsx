@@ -1,11 +1,12 @@
 import { BarChart3, FileCheck2 } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Inspector } from "../components/Inspector";
 import { LiveLog } from "../components/LiveLog";
 import { StageRail } from "../components/StageRail";
 import { api, Stage, STAGES } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
+import { runTitle } from "../lib/morph";
 import { useForgeLine3D } from "../lib/useForgeLine3D";
 import { useRunEvents } from "../lib/useRunEvents";
 
@@ -20,12 +21,13 @@ export function Workspace() {
   const shown = selected ?? live.current ?? "intake"; // follow the active stage until someone picks one
   const running = Object.values(live.stages).includes("running") && !live.completed && !live.failure;
   const show3D = useForgeLine3D();
+  const arrivedWith = (useLocation().state as { name?: string } | null)?.name; // from the Yard row, so the morph lands on the name
 
   return (
     <div className="flex h-[calc(100vh-56px)] flex-col">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-seam px-4 py-3 lg:px-6">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[28px] font-semibold leading-8">{run.data?.name ?? id}</h1>
+          <h1 className="w-fit max-w-full truncate font-display text-[28px] font-semibold leading-8" style={{ viewTransitionName: runTitle(id) }}>{run.data?.name ?? arrivedWith ?? id}</h1>
           <p className="truncate text-[13px] text-paper-dim">{run.data?.brief}</p>
         </div>
         <ConnectionNote connection={live.connection} running={running} />
@@ -47,7 +49,7 @@ export function Workspace() {
         <div className="border-b border-seam p-2 lg:border-b-0 lg:border-r">
           <StageRail stages={live.stages} selected={shown} onSelect={setSelected} tiles={live.tiles} />
         </div>
-        <div className="blueprint-grid flex min-h-[320px] flex-col">
+        <div className="blueprint-grid spotlight flex min-h-[320px] flex-col" onPointerMove={spotlight} onPointerLeave={spotlight}>
           {show3D && (
             <div className="h-[300px] shrink-0 border-b border-seam">
               <Suspense fallback={null}>
@@ -69,6 +71,14 @@ export function Workspace() {
       {live.checkpoint && <ApproveDialog runId={id} />}
     </div>
   );
+}
+
+// The grid brightens around the pointer (CSS mask; the effect itself is off for touch and reduced motion).
+function spotlight(e: React.PointerEvent<HTMLDivElement>) {
+  const box = e.currentTarget.getBoundingClientRect();
+  const away = e.type === "pointerleave";
+  e.currentTarget.style.setProperty("--mx", away ? "-999px" : `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty("--my", away ? "-999px" : `${e.clientY - box.top}px`);
 }
 
 function ConnectionNote({ connection, running }: { connection: string; running: boolean }) {

@@ -3,6 +3,7 @@ import { Download, Rocket } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Markdown } from "../components/Markdown";
+import { Odometer } from "../components/Odometer";
 import { api, CaseResult } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 
@@ -45,7 +46,7 @@ export function Release() {
         <section className="grid gap-6 border-b border-seam py-6 sm:grid-cols-2">
           <div>
             <p className="text-[13px] text-paper-dim">Holdout result (never used for fixes)</p>
-            <p className="tabular font-display text-[48px] font-semibold leading-none">{h.total ? Math.round((100 * h.passed) / h.total) : 0}%</p>
+            <p className="font-display text-[48px] font-semibold leading-none"><Odometer value={`${h.total ? Math.round((100 * h.passed) / h.total) : 0}%`} /></p>
             <p className="tabular text-paper-dim">{h.passed} of {h.total} · 95% interval {Math.round(100 * h.ci95[0])}–{Math.round(100 * h.ci95[1])}%</p>
           </div>
           <dl className="grid grid-cols-[120px_1fr] gap-y-1 self-end text-[14px]">
@@ -108,7 +109,7 @@ function Seal({ runId, reduce }: { runId: string; reduce: boolean }) {
   return (
     <motion.svg viewBox="0 0 100 100" className="absolute right-6 top-6 h-20 w-20 text-paper-dim sm:right-10 sm:top-10" aria-hidden
       initial={reduce ? false : { scale: 1.15, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }}
-      transition={{ delay: 0.4, duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
+      transition={{ delay: 0.85, duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>  {/* after the 700ms odometer */}
       <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="1.5" />
       <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="0.75" strokeDasharray="2 3" />
       <defs><path id="ring" d="M50,50 m-32,0 a32,32 0 1,1 64,0 a32,32 0 1,1 -64,0" /></defs>

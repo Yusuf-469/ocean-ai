@@ -82,3 +82,27 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Cursor spotlight on the workspace grid: a brighter copy of the grid, masked to a circle at the pointer. */
+.spotlight { position: relative; }
+.spotlight > * { position: relative; z-index: 1; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(var(--blueprint) / 0.95) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--blueprint) / 0.95) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent);
+    mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent);
+  }
+}
+
+/* Page morph (Yard row -> workspace header): 700ms with the UI easing. */
+::view-transition-group(*) {
+  animation-duration: 700ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

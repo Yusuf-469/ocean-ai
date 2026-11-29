@@ -1,7 +1,9 @@
 import { ArrowRight, Plus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Odometer } from "../components/Odometer";
 import { Status } from "../components/Status";
 import { api, pct, RunSummary } from "../lib/api";
+import { morphTo, runTitle } from "../lib/morph";
 import { useAsync } from "../lib/useAsync";
 
 const STATUS = {
@@ -50,17 +52,19 @@ function RunRow({ run }: { run: RunSummary }) {
   const look = STATUS[run.status];
   const score = pct(run.holdout);
   const running = Object.entries(run.stages).find(([, s]) => s === "running")?.[0];
+  const navigate = useNavigate();
+  const to = `/runs/${run.run_id}`;
   return (
     <li>
-      <Link to={`/runs/${run.run_id}`} className="group grid gap-x-6 gap-y-1 px-4 py-4 transition-colors duration-[120ms] hover:bg-hull/40 sm:grid-cols-[1fr_120px_150px_24px] sm:items-center">
+      <Link to={to} state={{ name: run.name }} onClick={(e) => morphTo(e, navigate, to, { name: run.name })} className="group grid gap-x-6 gap-y-1 px-4 py-4 transition-colors duration-[120ms] hover:bg-hull/40 sm:grid-cols-[1fr_120px_150px_24px] sm:items-center">
         <div className="min-w-0">
-          <p className="truncate font-medium">{run.name}</p>
+          <p className="w-fit max-w-full truncate font-medium" style={{ viewTransitionName: runTitle(run.run_id) }}>{run.name}</p>
           <p className="truncate text-[13px] text-paper-dim">{run.brief || run.run_id}</p>
         </div>
         <Status state={look.state} label={look.word} />
         <p className="tabular text-[13px] text-paper-dim">
           {score !== null ? (
-            <><span className="text-paper">Holdout {score}%</span> · {run.iterations} iter</>
+            <><span className="text-paper">Holdout <Odometer value={`${score}%`} /></span> · {run.iterations} iter</>
           ) : running ? `In ${running.replace("_", " ")}` : run.started?.slice(0, 16).replace("T", " ")}
         </p>
         <ArrowRight size={16} aria-hidden className="hidden text-paper-dim transition-transform duration-[120ms] group-hover:translate-x-0.5 sm:block" />
