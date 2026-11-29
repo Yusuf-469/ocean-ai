@@ -11,10 +11,16 @@ Secrets (app settings -> Secrets):
 import json
 import os
 import time
+from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 REPO = "https://github.com/Yusuf-469/ocean-ai"
+FULL_UI = "https://forgeai-seven-pied.vercel.app"
+SHOWCASE = Path(__file__).parent / "showcase"
+STAGE_LABELS = {"intake": "Intake", "requirements": "Data readiness", "blueprint": "Blueprint", "test_forge": "Test forge",
+                "quality_lab": "Quality lab", "repair_loop": "Repair loop", "ship": "Ship"}
 CHAT_LIMIT = 20  # questions per minute per visitor, same as the API
 
 
@@ -31,12 +37,32 @@ _export_secrets()
 os.environ.setdefault("LLM_PROVIDER", "groq")
 os.environ.setdefault("AGENT_PROVIDER", "groq")  # no Ollama on the host; README notes the model difference
 
-from api.app import RUNS, list_agents, load_agent  # noqa: E402  (needs the env above)
+from api.app import RUNS, get_run, list_agents, load_agent  # noqa: E402  (needs the env above)
 from forgeai.core.llm import ProviderError  # noqa: E402
 
 
 def read_json(run_id: str, name: str) -> dict:
     return json.loads((RUNS / run_id / name).read_text(encoding="utf-8"))
+
+
+def camcorder() -> None:
+    """The portfolio's look: styles, then a hidden component whose script adds the motion to the page."""
+    st.markdown(f"<style>{(SHOWCASE / 'style.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+    code = json.dumps((SHOWCASE / "effects.js").read_text(encoding="utf-8"))
+    # the component frame only plants the script in the page once; it then runs in the page's own window
+    components.html(f"""<script>
+      const page = window.parent;
+      if (!page.__forgeFx) {{ const s = page.document.createElement("script"); s.textContent = {code}; page.document.head.appendChild(s); }}
+    </script>""", height=0)
+
+
+def forge_line(run_id: str) -> None:
+    """The run replayed as the 3D forge line, from its recorded stage states and graded tests."""
+    stages = get_run(run_id)["stages"]
+    data = {"stages": [{"id": k, "label": STAGE_LABELS.get(k, k), "state": v} for k, v in stages.items()],
+            "tiles": [bool(case["passed"]) for case in read_json(run_id, "results_final.json")]}
+    page = (SHOWCASE / "forge_line.html").read_text(encoding="utf-8").replace("__DATA__", json.dumps(data))
+    components.html(page, height=380)
 
 
 def allowed() -> bool:
@@ -55,7 +81,7 @@ def results(run_id: str) -> None:
              help=f"95% Wilson interval {low:.0%}–{high:.0%}. Never used to pick a patch.")
     b.metric("Dev passed", f'{final["dev"]["passed"]}/{final["dev"]["total"]}')
     c.metric("Test cases", cases["total"], help=f'{cases["dropped_during_generation"]} dropped while generating')
-    st.caption(f'Repair loop stopped because it {card["stopped_because"]}.')
+    st.caption(f'Repair loop stopped: {card["stopped_because"]}.')
     st.dataframe(card["iterations"], hide_index=True, width="stretch",
                  column_order=["iteration", "dev", "holdout", "patch", "accepted"])
     with st.expander("Full release report"):
@@ -93,10 +119,11 @@ def chat(run_id: str) -> None:
 
 
 st.set_page_config(page_title="ForgeAI", page_icon=":material/construction:", layout="wide")
+camcorder()
 st.title("ForgeAI")
 st.write("Give it documents and a one-line brief; it builds a grounded agent, writes its own tests, "
          "repairs it in a loop and ships it with a scorecard. These are two real runs. "
-         f"The full app (live 3D forge line, new runs) runs locally: [source and setup]({REPO}).")
+         f"[Open the full interface]({FULL_UI}) · new runs run locally: [source and setup]({REPO}).")
 
 agents = list_agents()
 if not agents:
@@ -106,6 +133,7 @@ names = {a["name"]: a for a in agents}
 picked = names[st.selectbox("Agent", list(names))]
 st.caption(f'{picked["description"]}  \nKnows: {", ".join(picked["sources"])} · '
            f'Tools: {", ".join(picked["tools"]) or "none"}')
+forge_line(picked["run_id"])
 results_tab, chat_tab = st.tabs(["Results", "Chat"])
 with results_tab:
     results(picked["run_id"])

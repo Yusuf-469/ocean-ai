@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: #030405; overflow: hidden; font: 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: #eef4f4; }
+  canvas { display: block; }
+  .lbl { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; text-align: center; pointer-events: none; text-shadow: 0 0 6px #030405; }
+  .lbl span { display: block; color: #8b9a9c; }
+  .lbl.passed span { color: #79c7c7; } .lbl.failed span { color: #ff5470; } .lbl.live span { color: #2bff5e; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+// Replays a recorded run as the forge line: the hull sails station to station, each station lights up
+// as it arrives, and the quality lab lays one tile per graded test in its real pass/fail colour.
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const DATA = __DATA__;
+const COLORS = { passed: 0x79c7c7, failed: 0xff5470, pending: 0x404a4c, running: 0x2bff5e };
+const SPACING = 3.2, N = DATA.stages.length, LAP = 16; // seconds for one pass down the line
+const x = (i) => (i - (N - 1) / 2) * SPACING;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030405);
+scene.fog = new THREE.Fog(0x030405, 10, 26);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const key = new THREE.DirectionalLight(0xe6f4f4, 1.2); key.position.set(4, 8, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0x79c7c7, 1.1); rim.position.set(-6, 5, -8); scene.add(rim);
+const grid = new THREE.GridHelper(60, 60, 0x79c7c7, 0x79c7c7); grid.position.y = -0.01; scene.add(grid);
+const slab = new THREE.Mesh(new THREE.BoxGeometry(SPACING * N, 0.1, 2.6), new THREE.MeshStandardMaterial({ color: 0x0b0e0f }));
+slab.position.y = 0.05; scene.add(slab);
+
+const stations = DATA.stages.map((s, i) => {
+  const mat = new THREE.MeshStandardMaterial({ color: COLORS[s.state] ?? COLORS.pending, emissive: 0x2bff5e, emissiveIntensity: 0 });
+  const g = new THREE.Group(); g.position.x = x(i);
+  for (const z of [-1.15, 1.15]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 0.16), mat); post.position.set(0, 1.1, z); g.add(post); }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 2.6), mat); beam.position.y = 2.25; g.add(beam);
+  scene.add(g);
+  const lbl = document.createElement("div"); lbl.className = `lbl ${s.state}`;
+  lbl.innerHTML = `${i + 1} ${s.label}<span>${s.state[0].toUpperCase() + s.state.slice(1)}</span>`;
+  document.body.appendChild(lbl);
+  return { mat, lbl, base: new THREE.Color(COLORS[s.state] ?? COLORS.pending), state: s.state };
+});
+
+const quality = DATA.stages.findIndex((s) => s.id === "quality_lab");
+const tiles = DATA.tiles.map((passed, i) => {
+  const t = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.15), new THREE.MeshStandardMaterial({ color: passed ? COLORS.passed : COLORS.failed }));
+  t.position.set(x(quality) - 1.1 + (i % 12) * 0.2, 0.14, 1.65 + Math.floor(i / 12) * 0.2);
+  t.scale.setScalar(0); scene.add(t); return t;
+});
+
+const hull = new THREE.Group();
+const side = new THREE.Shape(); side.moveTo(-1.05, 0.55); side.lineTo(1.3, 0.55); side.lineTo(0.85, 0); side.lineTo(-0.85, 0); side.closePath();
+const hullMat = new THREE.MeshStandardMaterial({ color: 0xeef4f4, metalness: 0.3, roughness: 0.55 });
+const body = new THREE.Mesh(new THREE.ExtrudeGeometry(side, { depth: 0.8, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }), hullMat);
+body.position.z = -0.4; hull.add(body);
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), hullMat); cabin.position.set(-0.35, 0.8, 0); hull.add(cabin);
+scene.add(hull);
+
+// the portfolio's camcorder pass: colour fringing toward the edges, scanlines, tape grain, dark glass corners
+const Camcorder = {
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, height: { value: 400 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float height; varying vec2 vUv;
+    float rand(vec2 co){ return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec2 d = vUv - 0.5; float r = dot(d, d);
+      vec2 off = d * 0.012 * r * 4.0;
+      vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      c *= 0.88 + 0.12 * sin(vUv.y * height * 3.14159);
+      c += (rand(vUv * height + time) - 0.5) * 0.025;
+      c *= smoothstep(0.85, 0.2, r * 1.6);
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+};
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.35, 0.9);
+composer.addPass(bloom);
+const cam = new ShaderPass(Camcorder); composer.addPass(cam);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w < 600 ? 58 : 40; camera.updateProjectionMatrix();
+  cam.uniforms.height.value = h;
+}
+addEventListener("resize", resize); resize();
+
+const clock = new THREE.Clock(), eye = new THREE.Vector3(), at = new THREE.Vector3(), p = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const pos = ((t % LAP) / LAP) * (N - 1 + 0.6) - 0.3; // a little dwell off each end
+  const here = Math.round(Math.max(0, Math.min(N - 1, pos)));
+  hull.position.set(x(Math.max(0, Math.min(N - 1, pos))), 0.12 + Math.sin(t * 1.1) * 0.05, 0);
+  hull.rotation.z = Math.sin(t * 0.8) * 0.015;
+  stations.forEach((s, i) => {
+    const live = i === here;
+    s.mat.color.copy(live ? new THREE.Color(COLORS.running) : s.base);
+    s.mat.emissiveIntensity = live ? 2.4 : 0; s.mat.toneMapped = !live;
+    s.lbl.classList.toggle("live", live);
+    p.set(x(i), 2.85, 0).project(camera);
+    s.lbl.style.left = `${(p.x * 0.5 + 0.5) * innerWidth}px`; s.lbl.style.top = `${(-p.y * 0.5 + 0.5) * innerHeight}px`;
+    s.lbl.style.display = p.z < 1 ? "" : "none";
+  });
+  const laid = pos < quality ? 0 : Math.min(tiles.length, Math.floor((pos - quality) * tiles.length * 1.6));
+  tiles.forEach((tile, i) => tile.scale.setScalar(THREE.MathUtils.lerp(tile.scale.x, i < laid ? 1 : 0, 0.2)));
+  eye.set(hull.position.x * 0.6, 5.5, 9); camera.position.lerp(eye, 1 - Math.exp(-dt * 3));
+  at.set(camera.position.x, 1, 0); camera.lookAt(at);
+  cam.uniforms.time.value = t;
+  composer.render();
+});
+</script>
+</body>
+</html>

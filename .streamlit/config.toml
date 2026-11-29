@@ -1,0 +1,11 @@
+# The portfolio's palette, so Streamlit's own widgets match the camcorder styling in showcase/
+[theme]
+base = "dark"
+backgroundColor = "#030405"
+secondaryBackgroundColor = "#0b0e0f"
+textColor = "#eef4f4"
+primaryColor = "#2bff5e"
+font = "monospace"
+
+[client]
+toolbarMode = "minimal"

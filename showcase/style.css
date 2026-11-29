@@ -1,0 +1,71 @@
+/* The portfolio's camcorder look for the Streamlit showcase (same tokens as web/src/index.css). */
+@import url("https://fonts.googleapis.com/css2?family=Doto:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --hull: 3 4 5; --bulkhead: 11 14 15; --seam: 64 72 74; --blueprint: 121 199 199;
+  --paper: 238 244 244; --paper-dim: 139 154 156; --heat: 43 255 94; --oxide: 255 84 112;
+}
+html, body, .stApp, .stMarkdown, p, li, label, input, textarea, button, [data-testid="stMetricLabel"], [data-baseweb] {
+  font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+}
+body { background: rgb(var(--hull)); }
+.stApp, [data-testid="stHeader"], [data-testid="stBottomBlockContainer"], [data-testid="stBottom"] > div { background: transparent !important; }
+[data-testid="stMain"], [data-testid="stHeader"] { position: relative; z-index: 1; }
+
+h1, h2, h3, [data-testid="stMetricValue"] {
+  font-family: "Doto", ui-monospace, monospace !important; font-weight: 800 !important;
+  text-transform: uppercase; letter-spacing: 0.01em;
+}
+h1 { font-size: clamp(44px, 7vw, 84px) !important; line-height: 0.95 !important; }
+[data-testid="stMetricValue"] { font-size: 44px !important; }
+[data-testid="stMetric"], [data-testid="stExpander"], [data-testid="stChatMessage"] {
+  background: rgb(var(--bulkhead) / 0.82); border: 1px solid rgb(var(--seam)); border-radius: 6px; padding: 12px 14px;
+  backdrop-filter: blur(8px);
+}
+a { color: rgb(var(--paper)) !important; text-underline-offset: 4px; }
+.stTabs [data-baseweb="tab"] { text-transform: uppercase; letter-spacing: 0.1em; font-size: 13px; }
+.stTabs [data-baseweb="tab"]::before { content: ">"; margin-right: 0.6em; opacity: 0.7; }
+.stTabs [data-baseweb="tab-highlight"] { background: rgb(var(--heat)) !important; box-shadow: 0 0 8px rgb(var(--heat)); }
+iframe { border-radius: 6px; }
+
+/* camcorder layer: bezel, scanlines, vignette, grain, tracking band (never takes a click) */
+.crt { position: fixed; inset: 0; z-index: 999990; pointer-events: none; overflow: hidden; }
+.crt::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.55) 100%); }
+.crt::after { content: ""; position: absolute; inset: 8px; border-radius: 28px / 36px;
+  box-shadow: 0 0 0 64px rgb(var(--hull)), inset 0 0 60px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(var(--paper) / 0.06); }
+.crt-grain { position: absolute; inset: -50%; opacity: 0.07; animation: crt-grain 0.5s steps(5) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.crt-band { position: absolute; left: 0; right: 0; top: 0; height: 18vh; animation: crt-band 11s linear infinite;
+  background: linear-gradient(to bottom, transparent, rgb(205 231 233 / 0.045), transparent); }
+@keyframes crt-grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, 8%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); } }
+@keyframes crt-band { from { transform: translateY(-20vh); } to { transform: translateY(120vh); } }
+@media (max-width: 640px) { .crt::after { inset: 4px; border-radius: 18px / 22px; } }
+
+/* teal grid floor running to a lit horizon, behind everything */
+.floor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.floor::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  background-image: linear-gradient(rgb(var(--blueprint) / 0.22) 1px, transparent 1px),
+                    linear-gradient(90deg, rgb(var(--blueprint) / 0.22) 1px, transparent 1px);
+  background-size: 64px 64px; transform: perspective(420px) rotateX(62deg); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%); mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  animation: floor-run 6s linear infinite; }
+.floor::after { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 24%;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgb(var(--blueprint) / 0.10), transparent 70%); }
+@keyframes floor-run { from { background-position: 0 0; } to { background-position: 0 64px; } }
+
+/* boot screen, scroll reveal */
+.boot { position: fixed; inset: 0; z-index: 999995; display: grid; place-items: center; background: rgb(var(--hull));
+  transition: opacity 0.6s ease; font-family: "IBM Plex Mono", monospace; color: rgb(var(--paper)); text-align: center; }
+.boot.fading { opacity: 0; }
+.boot b { display: block; text-transform: uppercase; font: 800 clamp(40px, 7vw, 72px)/1 "Doto", monospace; }
+.boot small { display: block; margin-top: 16px; font-size: 12px; letter-spacing: 0.3em; color: rgb(var(--paper-dim)); }
+.boot i { display: block; position: relative; width: 192px; height: 1px; margin: 20px auto 0; overflow: hidden; background: rgb(var(--seam)); }
+.boot i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; background: rgb(var(--heat)); box-shadow: 0 0 8px rgb(var(--heat));
+  animation: boot-scan 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+@keyframes boot-scan { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.reveal { opacity: 0; transform: translateY(18px); clip-path: inset(0 0 100% 0); }
+.reveal.in { opacity: 1; transform: none; clip-path: inset(0 0 0 0);
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
