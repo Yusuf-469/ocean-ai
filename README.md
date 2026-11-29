@@ -9,8 +9,11 @@ python -m forgeai run path/to/your/docs --brief path/to/brief.txt --out runs/my-
 ```
 
 ## Hosted app
-[forgeai-seven-pied.vercel.app](https://forgeai-seven-pied.vercel.app): the full interface over the two recorded demo runs.
-Starting runs and live chat need the backend; run it locally (below).
+- [forgeai-seven-pied.vercel.app](https://forgeai-seven-pied.vercel.app): the full interface over the two recorded demo runs.
+- [Live chat with the two agents](https://ocean-ai-kevw6zb4qxvskg8gzxnuyw.streamlit.app) (Streamlit). It answers on
+  `openai/gpt-oss-20b`, not the graded `llama3.1:8b`, so answers can differ from the scored ones.
+
+Starting new runs needs the backend; run it locally (below).
 
 ForgeAI takes a one-paragraph brief and a folder of documents, and builds a working, tested agent from them:
 a system prompt, retrieval settings, the tools it needs (and only those), an output contract and its own test set.
@@ -175,7 +178,8 @@ tests/         offline tests with a scripted fake model
 - The repair menu is small. In HR, two rewrites used up every patch for the remaining failure types, so the loop stopped
   after two iterations with nothing kept.
 - The judge model is not fully consistent with itself; the report states its agreement rate rather than hiding it.
-  A hand-labelled audit sample is in `runs/judge_audit/` (`python -m forgeai audit ... --score`).
+  A blind sample of its verdicts is ready for hand-labelling in `runs/judge_audit/audit_sheet.md`; the labels are
+  not filled in yet. Once they are, `python -m forgeai audit ... --score` measures how often the judge was right.
 - An uncached run takes about 20 minutes and most of a day's free judge quota (126k of 200k tokens), so a fresh
   run on a new brief fits once a day on the free tier. Cached re-runs are instant.
 - The agent runs on local Ollama. A hosted copy has to use `AGENT_PROVIDER=groq` for chat, and can't afford new
@@ -184,19 +188,9 @@ tests/         offline tests with a scripted fake model
 
 ## Hosting
 
-**Free showcase (Streamlit Community Cloud).** `streamlit_app.py` shows the two demo runs (scores, iterations,
-release report) and chats with their shipped agents. Deploy it from share.streamlit.io with Python 3.11 and the
-secret `GROQ_API_KEY`. Community Cloud serves only the Streamlit port, so the React app and new runs stay local.
+- **Interface (Vercel):** `python -m api.export_static` snapshots the finished runs into `web/public/data/`, and
+  `npm run build:static` builds the React app to read them instead of the API (`web/vercel.json` sets the build).
+- **Live chat (Streamlit Community Cloud):** `streamlit_app.py`, Python 3.11, secret `GROQ_API_KEY`. Neither host can
+  reach a local Ollama, so hosted chat answers on Groq (`openai/gpt-oss-20b`), not the graded `llama3.1:8b`.
 
-**The real UI, free (Vercel).** `python -m api.export_static` snapshots the finished runs into `web/public/data/`;
-`npm run build:static` builds the React app to read them instead of the API. Import the repo on Vercel with root
-directory `web` (`web/vercel.json` sets the build). Every page, the 3D forge line and the release certificates work;
-new runs and live chat need the backend, so those pages say so (set `VITE_CHAT_URL` to link the Streamlit chat).
-
-**Full app (Docker).** `Dockerfile` builds one container (FastAPI serving the React build) on port 7860 for any
-Docker host (Hugging Face Docker Spaces now need a paid plan). Set `GROQ_API_KEY`, and `FORGE_ACCESS_CODE` so
-visitors can browse and chat but can't start runs that use up the API quota.
-
-Neither host can reach a local Ollama, so hosted chat answers on Groq (`openai/gpt-oss-20b`). The scores on the
-committed certificates were measured with `llama3.1:8b`; hosted chat
-uses the same agent definitions on a different model, so its answers can differ from the graded ones.
+Starting new runs needs the full backend, which runs locally (a `Dockerfile` is included but not deployed).

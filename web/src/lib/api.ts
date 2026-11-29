@@ -71,7 +71,7 @@ function staticUrl(url: string): string {
   const artifact = /^runs\/([^/]+)\/artifacts\/(.+)$/.exec(path);
   if (artifact) {
     const [, id, name] = artifact;
-    return `/data/runs/${id}/artifacts/${/\.(md|txt)$/.test(name) ? name : `${name}.json`}`;
+    return `/data/runs/${id}/artifacts/${name.replace(/\.jsonl$/, ".json")}`; // the export saves .jsonl logs as JSON arrays
   }
   if (/^runs\/[^/]+$/.test(path)) return `/data/${path}/summary.json`;
   return `/data/${path}.json`; // runs, demos, agents, runs/{id}/artifacts

@@ -12,7 +12,7 @@ function seen(): boolean {
 export function Boot() {
   const [phase, setPhase] = useState<"on" | "fading" | "off">(() => (seen() ? "off" : "on"));
   useEffect(() => {
-    if (phase !== "on") return;
+    if (seen()) return;
     let fade = 0;
     let gone = 0;
     const started = performance.now();
@@ -23,12 +23,13 @@ export function Boot() {
         gone = window.setTimeout(() => setPhase("off"), 600);
       }, Math.max(0, MIN_MS - (performance.now() - started)));
     });
+    // runs once: re-running on the phase change would cancel the timer that removes the screen
     return () => { window.clearTimeout(fade); window.clearTimeout(gone); };
-  }, [phase]);
+  }, []);
 
   if (phase === "off") return null;
   return (
-    <div aria-hidden className={`fixed inset-0 z-[70] grid place-items-center bg-hull transition-opacity duration-[600ms] ${phase === "fading" ? "opacity-0" : "opacity-100"}`}>
+    <div aria-hidden className={`fixed inset-0 z-[70] grid place-items-center bg-hull transition-opacity duration-[600ms] ${phase === "fading" ? "pointer-events-none opacity-0" : "opacity-100"}`}>
       <div className="text-center">
         <p className="font-display text-[clamp(40px,7vw,72px)] font-extrabold leading-none"><Scramble text="ForgeAI" /></p>
         <p className="mt-4 text-[12px] uppercase tracking-[0.3em] text-paper-dim">
