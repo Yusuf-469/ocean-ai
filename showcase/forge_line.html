@@ -30,6 +30,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const DATA = __DATA__;
 const COLORS = { passed: 0x79c7c7, failed: 0xff5470, pending: 0x404a4c, running: 0x2bff5e };
 const SPACING = 3.2, N = DATA.stages.length, LAP = 16; // seconds for one pass down the line
+const LABEL_REACH = 2.2; // stations further than this from the hull show only their number, so far labels can't pile up
 const x = (i) => (i - (N - 1) / 2) * SPACING;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -53,9 +54,9 @@ const stations = DATA.stages.map((s, i) => {
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 2.6), mat); beam.position.y = 2.25; g.add(beam);
   scene.add(g);
   const lbl = document.createElement("div"); lbl.className = `lbl ${s.state}`;
-  lbl.innerHTML = `${i + 1} ${s.label}<span>${s.state[0].toUpperCase() + s.state.slice(1)}</span>`;
+  const full = `${i + 1} ${s.label}<span>${s.state[0].toUpperCase() + s.state.slice(1)}</span>`;
   document.body.appendChild(lbl);
-  return { mat, lbl, base: new THREE.Color(COLORS[s.state] ?? COLORS.pending), state: s.state };
+  return { mat, lbl, full, near: null, base: new THREE.Color(COLORS[s.state] ?? COLORS.pending), state: s.state };
 });
 
 const quality = DATA.stages.findIndex((s) => s.id === "quality_lab");
@@ -119,6 +120,9 @@ renderer.setAnimationLoop(() => {
     p.set(x(i), 2.85, 0).project(camera);
     s.lbl.style.left = `${(p.x * 0.5 + 0.5) * innerWidth}px`; s.lbl.style.top = `${(-p.y * 0.5 + 0.5) * innerHeight}px`;
     s.lbl.style.display = p.z < 1 ? "" : "none";
+    const near = Math.abs(i - pos) <= LABEL_REACH;
+    if (near !== s.near) { s.near = near; s.lbl.innerHTML = near ? s.full : String(i + 1); }
+    s.lbl.style.fontSize = `${Math.max(9, Math.min(13, 13 * 10 / camera.position.distanceTo(new THREE.Vector3(x(i), 2.85, 0))))}px`;
   });
   const laid = pos < quality ? 0 : Math.min(tiles.length, Math.floor((pos - quality) * tiles.length * 1.6));
   tiles.forEach((tile, i) => tile.scale.setScalar(THREE.MathUtils.lerp(tile.scale.x, i < laid ? 1 : 0, 0.2)));

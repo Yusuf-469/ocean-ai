@@ -29,6 +29,7 @@ const SPACING = 3.2;
 const stationX = (i: number) => (i - 3) * SPACING;
 const REPAIR = STAGES.findIndex((s) => s.id === "repair_loop");
 const QUALITY = STAGES.findIndex((s) => s.id === "quality_lab");
+const LABEL_REACH = 2.2; // stations further than this from the hull show only their number, so far labels can't pile up
 const WORD: Record<StageState, string> = { pending: "Pending", running: "Running", passed: "Passed", failed: "Failed" };
 
 // three.js wants "rgb(r, g, b)"; the tokens are stored as "r g b" for Tailwind's alpha syntax
@@ -91,6 +92,7 @@ function Scene({ stages, focus, tiles = [], dock, onSelect, build = 1, view = DE
       )}
       {STAGES.map((s, i) => (
         <Station key={s.id} index={i} label={s.label} state={stages[s.id]} colors={colors} onSelect={() => onSelect?.(s.id)}
+          near={Math.abs(i - focus) <= LABEL_REACH}
           rise={Math.min(1, Math.max(0, build * STAGES.length - i))} />
       ))}
       <CaseTiles tiles={tiles} colors={colors} />
@@ -101,8 +103,8 @@ function Scene({ stages, focus, tiles = [], dock, onSelect, build = 1, view = DE
 
 type Colors = Record<"hull" | "seam" | "blueprint" | "paper" | "heat" | "verified" | "oxide" | "bulkhead", THREE.Color>;
 
-function Station({ index, label, state, colors, onSelect, rise }: {
-  index: number; label: string; state: StageState; colors: Colors; onSelect: () => void; rise: number;
+function Station({ index, label, state, colors, onSelect, rise, near }: {
+  index: number; label: string; state: StageState; colors: Colors; onSelect: () => void; rise: number; near: boolean;
 }) {
   const frame = { pending: colors.seam, running: colors.heat, passed: colors.verified, failed: colors.oxide }[state];
   const running = state === "running";
@@ -123,13 +125,15 @@ function Station({ index, label, state, colors, onSelect, rise }: {
         <boxGeometry args={[0.18, 0.16, 2.6]} />
         {material}
       </mesh>
-      {rise >= 1 && <Html position={[0, 2.85, 0]} center>
-        <p className="whitespace-nowrap text-center text-[13px] leading-4">
-          <span className={state === "pending" ? "text-paper-dim" : "text-paper"}>{index + 1} {label}</span>
-          <br />
-          <span className={{ pending: "text-paper-dim", running: "text-heat", passed: "text-verified", failed: "text-oxide" }[state]}>
-            {WORD[state]}
-          </span>
+      {rise >= 1 && <Html position={[0, 2.85, 0]} center distanceFactor={9}>
+        <p className="whitespace-nowrap text-center text-[15px] leading-5">
+          <span className={state === "pending" ? "text-paper-dim" : "text-paper"}>{near ? `${index + 1} ${label}` : index + 1}</span>
+          {near && <>
+            <br />
+            <span className={{ pending: "text-paper-dim", running: "text-heat", passed: "text-verified", failed: "text-oxide" }[state]}>
+              {WORD[state]}
+            </span>
+          </>}
         </p>
       </Html>}
     </group>
