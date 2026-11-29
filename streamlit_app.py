@@ -88,34 +88,55 @@ def results(run_id: str) -> None:
         st.markdown((RUNS / run_id / "report.md").read_text(encoding="utf-8"))
 
 
+EXAMPLES = {  # one the documents answer, one they deliberately don't
+    "procurement": ["What is the price of the starting air valve for the 6S50MC-C?",
+                    "What customs duty will I pay to import it into India?"],
+    "hr": ["How many days of annual leave do I get each year?", "What salary band is grade M2 in?"],
+}
+
+
 def chat(run_id: str) -> None:
     if not os.environ.get("GROQ_API_KEY"):
         st.error("GROQ_API_KEY is missing from the app's secrets, so the agent can't answer.")
         return
     history = st.session_state.setdefault(f"chat-{run_id}", [])
-    for turn in history:
-        st.chat_message(turn["role"]).markdown(turn["content"])
-    question = st.chat_input("Ask the agent about its documents")
-    if not question:
-        return
-    st.chat_message("user").markdown(question)
-    if not allowed():
-        st.warning("Too many questions in a minute. Wait a moment and try again.")
-        return
-    with st.chat_message("assistant"), st.spinner("Thinking..."):
-        try:
-            reply = load_agent(run_id).ask(question[:1000], history[-12:])["answer"]
-        except ProviderError:
-            st.error("The model didn't respond (the free Groq quota may be used up). Try again later.")
+    picked = None
+    columns = st.columns(len(EXAMPLES.get(run_id, [])) or 1)
+    for column, example in zip(columns, EXAMPLES.get(run_id, [])):
+        if column.button(example, key=f"ex-{run_id}-{example}", width="stretch"):
+            picked = example
+    # the conversation scrolls inside this box and the input sits right under it, so answers stay in view
+    box = st.container(height=420)
+    question = st.chat_input("Ask the agent about its documents") or picked
+    with box:
+        if not history and not question:
+            st.caption("Ask anything the documents cover, or something they don't: it should decline instead of guessing.")
+        for turn in history:
+            with st.chat_message(turn["role"]):
+                st.markdown(turn["content"])
+                if turn.get("note"):
+                    st.caption(turn["note"])
+        if not question:
             return
-        text = reply["clarification_question"] or reply["answer"]
-        st.markdown(text)
-        notes = [f"Sources: {', '.join(reply['citations'])}" if reply["citations"] else "",
-                 f"Tools: {', '.join(dict.fromkeys(reply['tools_used']))}" if reply["tools_used"] else "",
-                 f"Declined: {reply['refusal_reason']}" if reply["refused"] and reply["refusal_reason"] else ""]
-        if any(notes):
-            st.caption(" · ".join(n for n in notes if n))
-    history += [{"role": "user", "content": question}, {"role": "assistant", "content": text}]
+        st.chat_message("user").markdown(question)
+        if not allowed():
+            st.warning("Too many questions in a minute. Wait a moment and try again.")
+            return
+        with st.chat_message("assistant"), st.spinner("Thinking..."):
+            try:
+                reply = load_agent(run_id).ask(question[:1000], history[-12:])["answer"]
+            except ProviderError:
+                st.error("The model didn't respond (the free Groq quota may be used up). Try again later.")
+                return
+            text = reply["clarification_question"] or reply["answer"]
+            st.markdown(text)
+            notes = [f"Sources: {', '.join(reply['citations'])}" if reply["citations"] else "",
+                     f"Tools: {', '.join(dict.fromkeys(reply['tools_used']))}" if reply["tools_used"] else "",
+                     f"Declined: {reply['refusal_reason']}" if reply["refused"] and reply["refusal_reason"] else ""]
+            note = " · ".join(n for n in notes if n)
+            if note:
+                st.caption(note)
+    history += [{"role": "user", "content": question}, {"role": "assistant", "content": text, "note": note}]
 
 
 st.set_page_config(page_title="ForgeAI", page_icon=":material/construction:", layout="wide")

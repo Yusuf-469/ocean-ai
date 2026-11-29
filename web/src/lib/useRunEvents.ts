@@ -47,8 +47,9 @@ export function derive(events: ForgeEvent[]) {
   let completed: ForgeEvent | null = null;
   let failure: ForgeEvent | null = null;
   const cases: Record<string, ForgeEvent> = {};
-  const iterations: ForgeEvent[] = [];
+  let iterations: ForgeEvent[] = [];
   let latestIteration = 0;
+  let finished = false; // grading after a completed run is a fresh attempt (a re-run from the quality lab)
 
   for (const e of events) {
     switch (e.type) {
@@ -61,15 +62,22 @@ export function derive(events: ForgeEvent[]) {
       case "intake.questions": questions = e.questions; break;
       case "checkpoint.requirements": checkpoint = true; break;
       case "eval.case_result":
+        if (finished) { // drop the earlier attempt's tests and rounds
+          for (const key of Object.keys(cases)) delete cases[key];
+          iterations = []; latestIteration = 0; completed = null; finished = false;
+        }
         if (e.iteration > latestIteration) { latestIteration = e.iteration; }
         cases[`${e.iteration}:${e.case_id}`] = e;
         break;
       case "iteration.completed": iterations.push(e); break;
-      case "run.completed": completed = e; break;
+      case "run.completed": completed = e; finished = true; break;
     }
   }
   if (stages.requirements !== "running") checkpoint = false;
   const waitingForAnswers = stages.intake === "running" && questions.length > 0 && !events.some((e) => e.type === "stage.log" && e.stage === "intake" && /decided|requirements/.test(e.message ?? "") );
-  const tiles = Object.values(cases).filter((c) => c.iteration === latestIteration);
+  // live: the round being graded now; finished: the last round that was kept, so a rolled-back fix doesn't show
+  const kept = Math.max(0, ...iterations.filter((it) => it.accepted).map((it) => it.iteration as number));
+  const shownRound = completed ? kept : latestIteration;
+  const tiles = Object.values(cases).filter((c) => c.iteration === shownRound);
   return { stages, current, questions, waitingForAnswers, checkpoint, completed, failure, tiles, iterations, latestIteration };
 }

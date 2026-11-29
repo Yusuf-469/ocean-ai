@@ -72,6 +72,8 @@
       doc.querySelectorAll('[data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3').forEach(scramble);
       doc.querySelectorAll('[data-testid="stMetricValue"] div, [data-testid="stMetricValue"]:not(:has(div))').forEach(roll);
       doc.querySelectorAll('[data-testid="stMain"] [data-testid="stElementContainer"]:not(.reveal)').forEach((el) => {
+        // chat messages appear in a scrolling box as they arrive; hiding them until scrolled would hide answers
+        if (el.closest('[data-testid="stChatMessage"], [data-testid="stVerticalBlockBorderWrapper"]')) return;
         el.classList.add("reveal");
         seen.observe(el);
       });
