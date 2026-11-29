@@ -186,3 +186,7 @@ tests/         offline tests with a scripted fake model
 `Dockerfile` builds one container (FastAPI serving the React build) for Hugging Face Spaces. Set `GROQ_API_KEY` as a
 Space secret. Set `FORGE_ACCESS_CODE` too: browsing the demo runs and chatting is open, but starting a new forge run
 needs the code, so visitors can't use up the API quota.
+
+A Space can't reach a local Ollama, so the hosted agent answers on Groq (`AGENT_PROVIDER` defaults to `LLM_PROVIDER`,
+i.e. `openai/gpt-oss-20b`). The scores on the committed certificates were measured with `llama3.1:8b`; hosted chat
+uses the same agent definitions on a different model, so its answers can differ from the graded ones.

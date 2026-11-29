@@ -34,7 +34,7 @@ def run(arguments: dict, context: dict) -> dict:
         column = lookup.get(str(item.get("column", "")).lower())
         if column is None:
             raise ValueError(f"unknown column '{item.get('column')}'. Columns: {list(table.columns)}")
-        op = item.get("op", "equals")
+        op = item.get("op") or "contains"  # a filter without an op means "has this text", not an exact match
         if op not in OPS:
             raise ValueError(f"unknown op '{op}'. Use one of {OPS}")
         mask &= _match(table[column], op, str(item.get("value", "")))

@@ -61,3 +61,9 @@ def test_csv_lookup_accepts_filters_sent_as_a_json_string():
     assert out["matched"] >= 1 and list(out["rows"][0]) == ["part_no"]
     bad = run_tool("csv_lookup", {"filters": "part_no is NW-1"}, {"tables": {"catalogue.csv": TABLE}}, allowed=["csv_lookup"])
     assert "must be a list" in bad["error"]
+
+
+def test_filter_without_an_op_matches_text_inside_the_cell():
+    # gpt-oss-20b left out "op" and asked for "Starting air valve"; the cell is "Starting air valve, 6S50MC-C"
+    out = csv_lookup.run({"filters": [{"column": "engine_model", "value": "6S50"}]}, {"tables": {"catalogue.csv": TABLE}})
+    assert out["matched"] == 2  # "equals" would have matched nothing

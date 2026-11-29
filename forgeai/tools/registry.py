@@ -48,7 +48,8 @@ TOOLS: dict[str, ToolSpec] = {
                 "filters": {"type": "array", "items": {
                     "type": "object",
                     "properties": {"column": _string("column name"),
-                                   "op": {"type": "string", "enum": ["equals", "contains", "gt", "gte", "lt", "lte"]},
+                                   "op": {"type": "string", "enum": ["equals", "contains", "gt", "gte", "lt", "lte"],
+                                          "description": "defaults to contains"},
                                    "value": _string("value to compare with")},
                     "required": ["column", "value"]}},
                 "columns": {"type": "array", "items": {"type": "string"}, "description": "columns to return"},
