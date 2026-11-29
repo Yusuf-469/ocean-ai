@@ -138,7 +138,6 @@ body {
 }
 @keyframes crt-band { from { transform: translateY(-20vh); } to { transform: translateY(120vh); } }
 @media (max-width: 640px) { .crt::after { inset: 4px; border-radius: 18px / 22px; } }
-@media (prefers-reduced-motion: reduce) { .crt-grain, .crt-band { animation: none; } .crt-band { display: none; } }
 
 /* portfolio-style command links: "> LABEL" */
 .cmd { text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; }
@@ -163,7 +162,6 @@ body {
   background: radial-gradient(ellipse 60% 50% at 50% 50%, rgb(var(--blueprint) / 0.10), transparent 70%);
 }
 @keyframes floor-run { from { background-position: 0 0; } to { background-position: 0 64px; } }
-@media (prefers-reduced-motion: reduce) { .floor::before { animation: none; } }
 
 /* boot screen: a blinking caret and a scanning bar (indeterminate: it shows activity, not a made-up percent) */
 .boot-caret { animation: boot-blink 1s steps(1) infinite; }

@@ -61,7 +61,7 @@ type Sink = MutableRefObject<((p: number) => void) | null>;
 
 export function About() {
   const story = useAsync(loadStory, []);
-  const cinematic = useForgeLine3D(); // WebGL and >= 900px; otherwise a calm stacked page
+  const cinematic = useForgeLine3D(); // WebGL; otherwise a calm stacked page
   const root = useRef<HTMLDivElement>(null);
   const sink: Sink = useRef(null); // the backdrop's progress setter: scrolling re-renders it, never the chapters
   const lenis = useRef<Lenis | null>(null);
@@ -205,7 +205,7 @@ function Backdrop({ sink, trials, onJump }: { sink: Sink; trials: CaseResult[]; 
       <div className="sticky top-14 h-[calc(100vh-56px)]">
         <Suspense fallback={null}><ForgeLine stages={stages} focus={focus} tiles={tiles} build={build} view={view} ambient /></Suspense>
       </div>
-      <nav aria-label="Chapters" className="fixed right-3 top-1/2 z-20 -translate-y-1/2">
+      <nav aria-label="Chapters" className="fixed right-3 top-1/2 z-20 hidden -translate-y-1/2 md:block">
         <div className="relative flex flex-col items-center">
           <span aria-hidden className="absolute inset-y-[22px] left-1/2 w-px -translate-x-1/2 bg-seam" />
           <span aria-hidden className="absolute left-1/2 top-[22px] w-px -translate-x-1/2 origin-top bg-paper"
