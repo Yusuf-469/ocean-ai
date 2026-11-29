@@ -9,7 +9,8 @@ python -m forgeai run path/to/your/docs --brief path/to/brief.txt --out runs/my-
 ```
 
 ## Hosted app
-Not hosted.
+[forgeai-seven-pied.vercel.app](https://forgeai-seven-pied.vercel.app): the full interface over the two recorded demo runs.
+Starting runs and live chat need the backend; run it locally (below).
 
 ForgeAI takes a one-paragraph brief and a folder of documents, and builds a working, tested agent from them:
 a system prompt, retrieval settings, the tools it needs (and only those), an output contract and its own test set.
