@@ -1,5 +1,16 @@
 # ForgeAI
 
+## Demo video
+[docs/demo.mp4](docs/demo.mp4) (3–8 min)
+
+## Run it on your own brief
+```bash
+python -m forgeai run path/to/your/docs --brief path/to/brief.txt --out runs/my-agent --auto
+```
+
+## Hosted app
+Not hosted.
+
 ForgeAI takes a one-paragraph brief and a folder of documents, and builds a working, tested agent from them:
 a system prompt, retrieval settings, the tools it needs (and only those), an output contract and its own test set.
 Then it grades the agent, repairs what fails, and ships it with a report that says what still doesn't work.
@@ -44,10 +55,21 @@ pytest
 
 ### Models
 
-By default `openai/gpt-oss-120b` on Groq builds the agent (requirements, tests, patches), `qwen/qwen3.8-27b` on Groq judges it, and the agent itself is `llama3.1:8b` on local Ollama (`AGENT_PROVIDER=ollama`), so its answer calls don't use up Groq's free daily quota. Set `AGENT_PROVIDER=groq` to run the agent on `AGENT_MODEL` instead.
-With `LLM_PROVIDER=ollama` everything runs locally (`llama3.1:8b` and `qwen2.5:7b`).
-The judge is always a different model family from the agent. Every model call is cached on disk,
-so a re-run with unchanged prompts costs nothing.
+| Role | Model | Where | Settings |
+|---|---|---|---|
+| Factory: requirements, tests, prompt sections, patches | `openai/gpt-oss-120b` | Groq | `FACTORY_MODEL` |
+| Agent: the forged assistant itself | `llama3.1:8b` | local Ollama | `AGENT_PROVIDER=ollama`, `OLLAMA_AGENT_MODEL` |
+| Judge: grades answers, reviews drafted tests | `qwen/qwen3.8-27b` | Groq | `JUDGE_MODEL` |
+
+**Why three models on three quotas.** Groq's free tier allows each model 200k tokens a day. One procurement run
+needed 589k agent tokens (the agent answers ~36 tests per pass, over a baseline and up to 3 repair passes), 126k
+judge tokens and a few thousand factory tokens. No single free model can carry that, so the work is split by role:
+the agent runs locally with no daily cap, and the factory and the judge each have their own Groq quota. The judge is
+also a different model family from the agent, so it doesn't grade its own kind of answer.
+
+`AGENT_PROVIDER=groq` runs the agent on `AGENT_MODEL` (`openai/gpt-oss-20b` by default) instead, which fits a few
+chats a day but not a full run. With `LLM_PROVIDER=ollama` everything runs locally (`llama3.1:8b` and `qwen2.5:7b`).
+Every model call is cached on disk, so a re-run with unchanged prompts costs nothing.
 
 ## How a run works
 
@@ -109,7 +131,20 @@ version hash of each prompt is stamped into what it produced.
 Both demos use documents written for a fictional ship manager, Northwind Marine. The synthesis prompts are in
 `demos/*/synthesis_prompt.txt`. Each brief deliberately asks for one thing the documents don't cover.
 
-<!-- results filled in from runs/*/scorecard.json -->
+Results, from `runs/*/scorecard.json`. Holdout is never used for repairs; the interval is a 95% Wilson interval.
+
+| Run | Tests | Dev before → after | Holdout before → after | Repairs | Stopped because |
+|---|---|---|---|---|---|
+| HR policy assistant | 37 (26 dev, 11 holdout) | 20/26 → 20/26 | **5/11** (21–72%) | 2 tried, 0 kept | no untried patch left for the remaining failures |
+| Spare-parts procurement | 36 (25 dev, 11 holdout) | 11/25 → 12/25 | 6/11 → **7/11** (35–85%) | 3 tried, 1 kept (style section) | 3-iteration limit |
+
+- Procurement attaches `csv_lookup` and `calculator`; 3 of its 4 calculation tests pass, and 29 of 36 answers used a tool.
+  HR attaches no tools, because no requirement needs one.
+- Each brief asks for one thing its documents don't cover (salary bands, customs duty). Both are found by the readiness
+  check, written into the refusal policy, and declined at runtime.
+- Judge consistency on a re-judged sample: HR 28/29 fact verdicts and 11/11 grounding verdicts agree; procurement 33/34
+  and 9/10. Where code found a fact verbatim, the judge agreed 34/35 (HR) and 27/27 (procurement).
+- The full reports, every test, every patch and every model call are in the run folders.
 
 ## Project layout
 
@@ -133,9 +168,17 @@ tests/         offline tests with a scripted fake model
 
 - The tests are written by a small model from the same documents the agent reads, so they share some of its blind spots.
   They measure retrieval and faithfulness well, and real users' phrasing less well.
-- About 20-25 tests per run means wide confidence intervals. The holdout score is reported as N/M with a 95% interval for that reason.
+- 36–37 tests per run leaves 11 in holdout, so a 95% interval spans about 50 points (HR 21–72%, procurement 35–85%).
+  The holdout scores are honest but can't separate small improvements, and HR's holdout (5/11) is well below its dev
+  score (20/26).
+- The repair menu is small. In HR, two rewrites used up every patch for the remaining failure types, so the loop stopped
+  after two iterations with nothing kept.
 - The judge model is not fully consistent with itself; the report states its agreement rate rather than hiding it.
-- One run uses roughly 100-250 model calls. On Groq's free tier that fits in the daily token limit for a few runs a day.
+  A hand-labelled audit sample is in `runs/judge_audit/` (`python -m forgeai audit ... --score`).
+- An uncached run takes about 20 minutes and most of a day's free judge quota (126k of 200k tokens), so a fresh
+  run on a new brief fits once a day on the free tier. Cached re-runs are instant.
+- The agent runs on local Ollama. A hosted copy has to use `AGENT_PROVIDER=groq` for chat, and can't afford new
+  full runs on the free tier.
 - A scanned PDF with no text layer is marked unreadable and skipped; there is no OCR.
 
 ## Hosting
