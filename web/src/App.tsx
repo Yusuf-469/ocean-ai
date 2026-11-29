@@ -1,12 +1,15 @@
 import { Anchor } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
-import { About } from "./pages/About";
 import { Chat } from "./pages/Chat";
 import { NewRun } from "./pages/NewRun";
 import { Quality } from "./pages/Quality";
 import { Release } from "./pages/Release";
 import { Workspace } from "./pages/Workspace";
 import { Yard } from "./pages/Yard";
+
+// the landing page pulls in GSAP and Lenis; nobody else needs them
+const About = lazy(() => import("./pages/About").then((m) => ({ default: m.About })));
 
 const NAV = [
   { to: "/", label: "Yard", end: true },
@@ -41,7 +44,7 @@ export function App() {
       <main id="main" className="flex-1">
         <Routes>
           <Route path="/" element={<Yard />} />
-          <Route path="/about" element={<About />} />
+          <Route path="/about" element={<Suspense fallback={null}><About /></Suspense>} />
           <Route path="/new" element={<NewRun />} />
           <Route path="/runs/:id" element={<Workspace />} />
           <Route path="/runs/:id/quality" element={<Quality />} />

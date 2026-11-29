@@ -1,12 +1,14 @@
-import { Html } from "@react-three/drei";
+import { ContactShadows, Html } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Stage, STAGES, StageState } from "../lib/api";
 
-// The pipeline as a physical line. It has no clock of its own: the hull and the
-// stations move only when the props change (real events in the workspace, the
-// reader's scroll on the landing page), and the canvas renders on demand.
+// The pipeline as a physical line. In the workspace it has no clock of its own: the
+// hull and stations move only when real events change the props, and the canvas
+// renders on demand. The landing page opts into `ambient` (continuous frames, a slow
+// hull float) because there the scene is scenery for the reader's scroll.
 
 export interface ForgeLineProps {
   stages: Record<Stage, StageState>;
@@ -14,7 +16,12 @@ export interface ForgeLineProps {
   tiles?: { key: string; passed: boolean }[];
   dock?: string; // shown at the repair bay, e.g. "Iteration 2 of 3"
   onSelect?: (stage: Stage) => void;
+  build?: number; // 0..1: how much of the slipway and its stations has been drawn in
+  view?: { height: number; distance: number }; // camera target; the camera eases toward it
+  ambient?: boolean;
 }
+
+const DEFAULT_VIEW = { height: 5.5, distance: 9 };
 
 const SPACING = 3.2;
 const stationX = (i: number) => (i - 3) * SPACING;
@@ -29,35 +36,43 @@ function token(name: string): THREE.Color {
 }
 
 export function ForgeLine(props: ForgeLineProps) {
+  const view = props.view ?? DEFAULT_VIEW;
   return (
     <div className="h-full w-full" aria-hidden>
-      <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, 5.5, 9], fov: 40 }}>
+      <Canvas frameloop={props.ambient ? "always" : "demand"} dpr={[1, 1.5]}
+        camera={{ position: [stationX(props.focus) * 0.6, view.height, view.distance], fov: 40 }}>
         <Scene {...props} />
+        {/* threshold 1: only the running station's untonemapped emissive (2.4) exceeds it, so nothing else glows */}
+        <EffectComposer>
+          <Bloom luminanceThreshold={1} mipmapBlur intensity={0.9} radius={0.6} />
+        </EffectComposer>
       </Canvas>
     </div>
   );
 }
 
-function Scene({ stages, focus, tiles = [], dock, onSelect }: ForgeLineProps) {
+function Scene({ stages, focus, tiles = [], dock, onSelect, build = 1, view = DEFAULT_VIEW, ambient = false }: ForgeLineProps) {
   const colors = useMemo(() => ({
     hull: token("hull"), seam: token("seam"), blueprint: token("blueprint"), paper: token("paper"),
     heat: token("heat"), verified: token("verified"), oxide: token("oxide"), bulkhead: token("bulkhead"),
   }), []);
   const { invalidate } = useThree();
-  useEffect(() => invalidate(), [stages, focus, tiles, dock, invalidate]);
+  useEffect(() => invalidate(), [stages, focus, tiles, dock, build, view, invalidate]);
 
   return (
     <>
       <color attach="background" args={[colors.hull]} />
-      <fog attach="fog" args={[colors.hull, 12, 30]} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 8, 6]} intensity={1.1} color="#ffd9b0" />
-      <directionalLight position={[-6, 4, -6]} intensity={0.5} color="#9fc4ff" />
+      <fog attach="fog" args={[colors.hull, 10, 26]} />
+      <ambientLight intensity={0.55} />
+      {/* warm key from the front, cool rim from behind */}
+      <directionalLight position={[4, 8, 6]} intensity={1.3} color="#ffd9b0" />
+      <directionalLight position={[-6, 5, -8]} intensity={0.9} color="#8fb8ff" />
       <gridHelper args={[60, 60, colors.blueprint, colors.blueprint]} position={[0, -0.01, 0]} />
-      <mesh position={[0, 0.05, 0]}>
+      <mesh position={[0, 0.05, 0]} scale={[Math.max(0.001, build), 1, 1]}>
         <boxGeometry args={[SPACING * 7, 0.1, 2.6]} />
         <meshStandardMaterial color={colors.bulkhead} />
       </mesh>
+      <ContactShadows position={[0, 0.11, 0]} scale={[SPACING * 8, 6]} opacity={0.55} blur={2.2} far={2.5} resolution={512} />
       <mesh position={[stationX(REPAIR), 0.05, 2.8]}>
         <boxGeometry args={[2.8, 0.1, 2.2]} />
         <meshStandardMaterial color={colors.bulkhead} />
@@ -68,25 +83,28 @@ function Scene({ stages, focus, tiles = [], dock, onSelect }: ForgeLineProps) {
         </Html>
       )}
       {STAGES.map((s, i) => (
-        <Station key={s.id} index={i} label={s.label} state={stages[s.id]} colors={colors} onSelect={() => onSelect?.(s.id)} />
+        <Station key={s.id} index={i} label={s.label} state={stages[s.id]} colors={colors} onSelect={() => onSelect?.(s.id)}
+          rise={Math.min(1, Math.max(0, build * STAGES.length - i))} />
       ))}
       <CaseTiles tiles={tiles} colors={colors} />
-      <Hull focus={focus} inDock={stages.repair_loop === "running"} color={colors.paper} />
+      {build >= 1 && <Hull focus={focus} inDock={stages.repair_loop === "running"} color={colors.paper} view={view} float={ambient} />}
     </>
   );
 }
 
 type Colors = Record<"hull" | "seam" | "blueprint" | "paper" | "heat" | "verified" | "oxide" | "bulkhead", THREE.Color>;
 
-function Station({ index, label, state, colors, onSelect }: {
-  index: number; label: string; state: StageState; colors: Colors; onSelect: () => void;
+function Station({ index, label, state, colors, onSelect, rise }: {
+  index: number; label: string; state: StageState; colors: Colors; onSelect: () => void; rise: number;
 }) {
   const frame = { pending: colors.seam, running: colors.heat, passed: colors.verified, failed: colors.oxide }[state];
-  const glow = state === "running" ? 0.9 : 0;
+  const running = state === "running";
   const x = stationX(index);
-  const material = <meshStandardMaterial color={frame} emissive={frame} emissiveIntensity={glow} />;
+  // running: emissive pushed past the bloom threshold and not tone mapped, so it is the only thing that glows
+  const material = <meshStandardMaterial color={frame} emissive={frame} emissiveIntensity={running ? 2.4 : 0} toneMapped={!running} />;
+  if (rise <= 0) return null;
   return (
-    <group position={[x, 0, 0]} onClick={(e) => { e.stopPropagation(); onSelect(); }}
+    <group position={[x, 0, 0]} scale={[1, rise, 1]} onClick={(e) => { e.stopPropagation(); onSelect(); }}
       onPointerOver={() => (document.body.style.cursor = "pointer")} onPointerOut={() => (document.body.style.cursor = "")}>
       {[-1.15, 1.15].map((z) => (
         <mesh key={z} position={[0, 1.1, z]}>
@@ -98,7 +116,7 @@ function Station({ index, label, state, colors, onSelect }: {
         <boxGeometry args={[0.18, 0.16, 2.6]} />
         {material}
       </mesh>
-      <Html position={[0, 2.85, 0]} center>
+      {rise >= 1 && <Html position={[0, 2.85, 0]} center>
         <p className="whitespace-nowrap text-center text-[13px] leading-4">
           <span className={state === "pending" ? "text-paper-dim" : "text-paper"}>{index + 1} {label}</span>
           <br />
@@ -106,7 +124,7 @@ function Station({ index, label, state, colors, onSelect }: {
             {WORD[state]}
           </span>
         </p>
-      </Html>
+      </Html>}
     </group>
   );
 }
@@ -138,19 +156,26 @@ function hullGeometry(): THREE.ExtrudeGeometry {
   return geometry;
 }
 
-// Glides to the active station (and into the repair bay during the loop); asks for frames only while moving.
-function Hull({ focus, inDock, color }: { focus: number; inDock: boolean; color: THREE.Color }) {
+// Glides to the active station (and into the repair bay during the loop) with the camera easing
+// after it; in demand mode it asks for frames only while something is still moving.
+function Hull({ focus, inDock, color, view, float }: {
+  focus: number; inDock: boolean; color: THREE.Color; view: { height: number; distance: number }; float: boolean;
+}) {
   const group = useRef<THREE.Group>(null);
   const geometry = useMemo(hullGeometry, []);
   const target = useMemo(() => new THREE.Vector3(), []);
-  useFrame(({ camera, invalidate }, delta) => {
+  const eye = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, invalidate, clock }, delta) => {
     if (!group.current) return;
-    target.set(stationX(focus), 0.12, inDock ? 2.8 : 0);
-    const step = 1 - Math.exp(-delta * 9);
+    const bob = float ? Math.sin(clock.elapsedTime * 1.1) * 0.05 : 0;
+    target.set(stationX(focus), 0.12 + bob, inDock ? 2.8 : 0);
+    const step = 1 - Math.exp(-delta * 6); // exponential damping: no overshoot, no jumps
     group.current.position.lerp(target, step);
-    camera.position.x += (group.current.position.x * 0.6 - camera.position.x) * step;
+    group.current.rotation.z = float ? Math.sin(clock.elapsedTime * 0.8) * 0.015 : 0;
+    eye.set(group.current.position.x * 0.6, view.height, view.distance);
+    camera.position.lerp(eye, 1 - Math.exp(-delta * 3));
     camera.lookAt(camera.position.x, 1, 0);
-    if (group.current.position.distanceTo(target) > 0.002) invalidate();
+    if (group.current.position.distanceTo(target) > 0.002 || camera.position.distanceTo(eye) > 0.002) invalidate();
   });
   return (
     <group ref={group} position={[stationX(focus), 0.12, inDock ? 2.8 : 0]}>
