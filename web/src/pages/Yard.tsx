@@ -5,6 +5,7 @@ import { Status } from "../components/Status";
 import { api, pct, RunSummary } from "../lib/api";
 import { morphTo, runTitle } from "../lib/morph";
 import { useAsync } from "../lib/useAsync";
+import { Scramble } from "../components/Scramble";
 
 const STATUS = {
   shipped: { state: "passed", word: "Shipped" },
@@ -20,7 +21,7 @@ export function Yard() {
     <div className="mx-auto max-w-[1100px] px-4 py-10 lg:px-6">
       <section className="mb-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
-          <h1 className="font-display text-[40px] font-semibold leading-[44px]">The yard</h1>
+          <h1 className="font-display text-[40px] font-semibold leading-[44px]"><Scramble text="The yard" /></h1>
           <p className="mt-2 max-w-[60ch] text-paper-dim">
             Give ForgeAI a brief and a folder of documents. It builds the agent, writes its tests, repairs what fails
             and ships it with a report that says exactly what still doesn't work.

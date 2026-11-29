@@ -19,9 +19,9 @@ export default {
         holdout: token("chart-holdout"),
       },
       fontFamily: {
-        display: ['"Barlow Condensed"', "sans-serif"],
+        display: ["Doto", "ui-monospace", "monospace"],
         sans: ['"IBM Plex Sans"', "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
       },
       borderRadius: { chip: "2px", panel: "6px", dialog: "12px" },
       transitionTimingFunction: { forge: "cubic-bezier(0.2, 0.8, 0.2, 1)" },

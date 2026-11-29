@@ -1,4 +1,3 @@
-import { Anchor } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { Chat } from "./pages/Chat";
@@ -24,24 +23,25 @@ export function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:bg-bulkhead focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-seam bg-hull/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-seam bg-hull/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-4 lg:px-6">
-          <Link to="/" className="flex items-center gap-2 font-display text-[22px] font-semibold tracking-wide">
-            <Anchor size={20} className="text-heat" aria-hidden /> ForgeAI
+          <Link to="/" className="flex min-h-[44px] items-center gap-2 font-display text-[22px] font-extrabold tracking-wide">
+            ForgeAI <span aria-hidden className="h-1.5 w-1.5 bg-heat shadow-[0_0_8px_rgb(var(--heat))]" />
           </Link>
           <nav aria-label="Main" className="flex min-w-0 gap-1 overflow-x-auto">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end}
                 className={({ isActive }) =>
-                  `flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-chip px-3 text-[14px] transition-colors duration-[120ms] ${
+                  `cmd flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-3 text-[13px] transition-colors duration-[120ms] ${
                     isActive ? "text-paper" : "text-paper-dim hover:text-paper"}`}>
-                {({ isActive }) => <span className={isActive ? "border-b-2 border-paper pb-0.5" : "pb-0.5"}>{item.label}</span>}
+                {({ isActive }) => <span className={isActive ? "underline decoration-heat decoration-2 underline-offset-[6px]" : ""}>{item.label}</span>}
               </NavLink>
             ))}
           </nav>
         </div>
       </header>
-      <main id="main" className="flex-1">
+      <div className="floor" aria-hidden />
+      <main id="main" className="relative z-[1] flex-1">
         <Routes>
           <Route path="/" element={<Yard />} />
           <Route path="/about" element={<Suspense fallback={null}><About /></Suspense>} />
@@ -54,6 +54,7 @@ export function App() {
           <Route path="*" element={<p className="p-8 text-paper-dim">Nothing at this address. <Link className="underline" to="/">Back to the yard</Link>.</p>} />
         </Routes>
       </main>
+      <div className="crt" aria-hidden><div className="crt-grain" /><div className="crt-band" /></div>
     </div>
   );
 }

@@ -10,9 +10,9 @@
     "build:static": "tsc -b && vite build --mode static"
   },
   "dependencies": {
-    "@fontsource/barlow-condensed": "5.1.0",
+    "@fontsource/doto": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/ibm-plex-sans": "5.1.0",
-    "@fontsource/jetbrains-mono": "5.1.1",
     "@react-three/drei": "9.122.0",
     "@react-three/fiber": "8.17.10",
     "@react-three/postprocessing": "2.16.3",
@@ -20,6 +20,7 @@
     "gsap": "3.12.5",
     "lenis": "1.1.18",
     "lucide-react": "0.468.0",
+    "postprocessing": "6.39.6",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "6.30.6",

@@ -1,6 +1,7 @@
 import { ContactShadows, Html } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
+import { Bloom, ChromaticAberration, EffectComposer, Noise, Scanline, Vignette } from "@react-three/postprocessing";
+import { BlendFunction } from "postprocessing";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Stage, STAGES, StageState } from "../lib/api";
@@ -22,6 +23,7 @@ export interface ForgeLineProps {
 }
 
 const DEFAULT_VIEW = { height: 5.5, distance: 9 };
+const FRINGE = new THREE.Vector2(0.0012, 0.0008);
 
 const SPACING = 3.2;
 const stationX = (i: number) => (i - 3) * SPACING;
@@ -45,6 +47,11 @@ export function ForgeLine(props: ForgeLineProps) {
         {/* threshold 1: only the running station's untonemapped emissive (2.4) exceeds it, so nothing else glows */}
         <EffectComposer>
           <Bloom luminanceThreshold={1} mipmapBlur intensity={0.9} radius={0.6} />
+          {/* the portfolio's camcorder signal: colour fringing, scanlines, tape grain, dark glass edges */}
+          <ChromaticAberration offset={FRINGE} radialModulation modulationOffset={0.35} />
+          <Scanline density={1.6} opacity={0.12} blendFunction={BlendFunction.MULTIPLY} />
+          <Noise opacity={0.06} premultiply blendFunction={BlendFunction.ADD} />
+          <Vignette offset={0.25} darkness={0.75} />
         </EffectComposer>
       </Canvas>
     </div>
@@ -64,9 +71,9 @@ function Scene({ stages, focus, tiles = [], dock, onSelect, build = 1, view = DE
       <color attach="background" args={[colors.hull]} />
       <fog attach="fog" args={[colors.hull, 10, 26]} />
       <ambientLight intensity={0.55} />
-      {/* warm key from the front, cool rim from behind */}
-      <directionalLight position={[4, 8, 6]} intensity={1.3} color="#ffd9b0" />
-      <directionalLight position={[-6, 5, -8]} intensity={0.9} color="#8fb8ff" />
+      {/* pale key from the front, teal rim from behind: the portfolio's light */}
+      <directionalLight position={[4, 8, 6]} intensity={1.2} color="#e6f4f4" />
+      <directionalLight position={[-6, 5, -8]} intensity={1.1} color="#79c7c7" />
       <gridHelper args={[60, 60, colors.blueprint, colors.blueprint]} position={[0, -0.01, 0]} />
       <mesh position={[0, 0.05, 0]} scale={[Math.max(0.001, build), 1, 1]}>
         <boxGeometry args={[SPACING * 7, 0.1, 2.6]} />

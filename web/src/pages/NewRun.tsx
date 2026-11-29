@@ -3,6 +3,7 @@ import { FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, CHAT_URL, REPO, STATIC, STATIC_NOTE } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
+import { Scramble } from "../components/Scramble";
 
 interface DocRecord { name: string; kind: string; status: string; detail: string; pages: number; rows: number; chars: number }
 
@@ -71,7 +72,7 @@ export function NewRun() {
     <form onSubmit={submit} className="mx-auto grid max-w-[1100px] gap-8 px-4 py-10 lg:grid-cols-2 lg:px-6">
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-[40px] font-semibold leading-[44px]">Start a forge run</h1>
+          <h1 className="font-display text-[40px] font-semibold leading-[44px]"><Scramble text="Start a forge run" /></h1>
           {STATIC && (
             <p role="note" className="rounded-panel border border-seam bg-bulkhead p-3 text-[14px] text-paper-dim">
               {STATIC_NOTE} {CHAT_URL ? <a className="underline underline-offset-4 text-paper" href={CHAT_URL}>Chat with the agents on the live demo</a>

@@ -107,7 +107,7 @@ export function About() {
       <div className={cinematic ? "relative z-10 -mt-[calc(100vh-56px)]" : ""}>
         {story.error && <p role="alert" className="p-8 text-oxide">Couldn't load the demo runs: {story.error}</p>}
         <Chapter tall={cinematic}>
-          <h1 aria-label="ForgeAI" className="font-display text-[clamp(56px,9vw,112px)] font-semibold leading-[0.95] [perspective:600px]">
+          <h1 aria-label="ForgeAI" className="whitespace-nowrap font-display text-[clamp(48px,7vw,84px)] font-extrabold leading-[0.95] [perspective:600px]">
             {"ForgeAI".split("").map((ch, i) => (
               <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom">
                 <span data-letter className="inline-block origin-bottom">{ch}</span>

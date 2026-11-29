@@ -5,6 +5,7 @@ import { Bars, IterationRow, ScoreChart } from "../components/Charts";
 import { PassFail } from "../components/Status";
 import { api, CaseResult, EvalCase } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
+import { Scramble } from "../components/Scramble";
 
 export function Quality() {
   const { id = "" } = useParams();
@@ -35,7 +36,7 @@ export function Quality() {
     <div className="mx-auto max-w-[1200px] space-y-8 px-4 py-8 lg:px-6">
       <div>
         <Link to={`/runs/${id}`} className="text-[13px] text-paper-dim hover:text-paper">← Back to the workspace</Link>
-        <h1 className="font-display text-[40px] font-semibold leading-[44px]">Quality lab</h1>
+        <h1 className="font-display text-[40px] font-semibold leading-[44px]"><Scramble text="Quality lab" /></h1>
         <p className="text-paper-dim">{card.agent} · definition v{card.definition_version} · stopped because {card.stopped_because}</p>
       </div>
 

@@ -6,6 +6,7 @@ import { Markdown } from "../components/Markdown";
 import { Odometer } from "../components/Odometer";
 import { api, CaseResult } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
+import { Scramble } from "../components/Scramble";
 
 // The honesty screen. Outstanding failures and conditions of use are always
 // visible, never collapsed behind a toggle.
@@ -39,7 +40,7 @@ export function Release() {
         <Seal runId={id} reduce={!!reduce} />
         <header className="border-b-[3px] border-double border-seam pb-4 pr-24">
           <p className="text-[13px] text-paper-dim">ForgeAI release certificate</p>
-          <h1 className="font-display text-[40px] font-semibold leading-[44px]">{agent.name}</h1>
+          <h1 className="font-display text-[40px] font-semibold leading-[44px]"><Scramble text={agent.name} /></h1>
           <p className="text-paper-dim">Definition v{agent.version} · issued {issued} · run {id}</p>
         </header>
 

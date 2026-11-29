@@ -1,35 +1,38 @@
-@import "@fontsource/barlow-condensed/500.css";
-@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/doto/700.css";
+@import "@fontsource/doto/800.css";
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* One dark theme, done properly. Colour means something: heat = running now,
+/* The portfolio's camcorder look: near-black glass, teal light, one live green.
+   Colour still means something: heat = running now (the live signal),
    verified = passed, oxide = failed. Never decoration. */
 :root {
-  --hull: 23 27 33;
-  --bulkhead: 31 37 45;
-  --seam: 46 54 64;
-  --blueprint: 36 66 90;
-  --paper: 231 226 215;
-  --paper-dim: 154 163 173;
-  --heat: 232 137 43;
-  --verified: 79 163 154;
-  --oxide: 208 100 74;
-  --idle: 138 146 156;
-  --chart-holdout: 91 143 214;
+  --hull: 3 4 5;
+  --bulkhead: 11 14 15;
+  --seam: 64 72 74;
+  --blueprint: 121 199 199;
+  --paper: 238 244 244;
+  --paper-dim: 139 154 156;
+  --heat: 43 255 94;
+  --verified: 121 199 199;
+  --oxide: 255 84 112;
+  --idle: 139 154 156;
+  --chart-holdout: 205 231 233;
   color-scheme: dark;
 }
 
 html {
   background: rgb(var(--hull));
   color: rgb(var(--paper));
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 15px;
   line-height: 24px;
   -webkit-font-smoothing: antialiased;
@@ -48,7 +51,13 @@ body {
 }
 
 ::selection {
-  background: rgb(var(--blueprint));
+  background: rgb(var(--blueprint) / 0.4);
+}
+
+/* Doto, like the portfolio: dot-matrix capitals for every display line */
+.font-display {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .tabular {
@@ -59,20 +68,20 @@ body {
 .blueprint-grid {
   background-color: rgb(var(--hull));
   background-image:
-    linear-gradient(rgb(var(--blueprint) / 0.28) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--blueprint) / 0.28) 1px, transparent 1px);
+    linear-gradient(rgb(var(--blueprint) / 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--blueprint) / 0.12) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
-.prose-report h1 { font-family: "Barlow Condensed", sans-serif; font-size: 28px; line-height: 32px; font-weight: 600; margin: 0 0 12px; }
-.prose-report h2 { font-family: "Barlow Condensed", sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 28px 0 8px; }
+.prose-report h1 { font-family: "Doto", monospace; font-size: 28px; line-height: 32px; font-weight: 800; text-transform: uppercase; margin: 0 0 12px; }
+.prose-report h2 { font-family: "Doto", monospace; font-size: 22px; line-height: 28px; font-weight: 800; text-transform: uppercase; margin: 28px 0 8px; }
 .prose-report h3 { font-weight: 600; margin: 20px 0 6px; }
 .prose-report p, .prose-report li { max-width: 72ch; color: rgb(var(--paper)); }
 .prose-report ul { padding-left: 20px; list-style: disc; }
 .prose-report table { border-collapse: collapse; margin: 8px 0; font-size: 13px; line-height: 20px; }
 .prose-report th, .prose-report td { border: 1px solid rgb(var(--seam)); padding: 4px 8px; text-align: left; vertical-align: top; }
 .prose-report th { color: rgb(var(--paper-dim)); font-weight: 500; }
-.prose-report code { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+.prose-report code { font-family: "IBM Plex Mono", monospace; font-size: 13px; }
 .prose-report blockquote { border-left: 2px solid rgb(var(--heat)); padding-left: 12px; color: rgb(var(--paper)); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -93,8 +102,8 @@ body {
     inset: 0;
     pointer-events: none;
     background-image:
-      linear-gradient(rgb(var(--blueprint) / 0.95) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--blueprint) / 0.95) 1px, transparent 1px);
+      linear-gradient(rgb(var(--blueprint) / 0.45) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--blueprint) / 0.45) 1px, transparent 1px);
     background-size: 32px 32px;
     -webkit-mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent);
     mask-image: radial-gradient(160px circle at var(--mx, -999px) var(--my, -999px), #000, transparent);
@@ -106,3 +115,59 @@ body {
   animation-duration: 700ms;
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* ---- The camcorder layer over every screen (after the portfolio): curved glass, scanlines,
+   vignette, grain and a slow tracking band. Decoration only: never takes a click. ---- */
+.crt { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.crt::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 120% 100% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.55) 100%);
+}
+.crt::after { /* the bezel: everything outside a rounded screen is black glass */
+  content: ""; position: absolute; inset: 8px; border-radius: 28px / 36px;
+  box-shadow: 0 0 0 64px rgb(var(--hull)), inset 0 0 60px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(var(--paper) / 0.06);
+}
+.crt-grain {
+  position: absolute; inset: -50%; opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: crt-grain 0.5s steps(5) infinite;
+}
+.crt-band {
+  position: absolute; left: 0; right: 0; top: 0; height: 18vh;
+  background: linear-gradient(to bottom, transparent, rgb(var(--chart-holdout) / 0.045), transparent);
+  animation: crt-band 11s linear infinite;
+}
+@keyframes crt-grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, 8%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); }
+}
+@keyframes crt-band { from { transform: translateY(-20vh); } to { transform: translateY(120vh); } }
+@media (max-width: 640px) { .crt::after { inset: 4px; border-radius: 18px / 22px; } }
+@media (prefers-reduced-motion: reduce) { .crt-grain, .crt-band { animation: none; } .crt-band { display: none; } }
+
+/* portfolio-style command links: "> LABEL" */
+.cmd { text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; }
+.cmd::before { content: ">"; margin-right: 0.6em; opacity: 0.7; }
+
+/* depth behind the plain screens, like the portfolio's hero: a teal grid floor running to a lit horizon */
+.floor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.floor::before {
+  content: ""; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  background-image:
+    linear-gradient(rgb(var(--blueprint) / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--blueprint) / 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  animation: floor-run 6s linear infinite;
+}
+.floor::after { /* the horizon glow */
+  content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 24%;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgb(var(--blueprint) / 0.10), transparent 70%);
+}
+@keyframes floor-run { from { background-position: 0 0; } to { background-position: 0 64px; } }
+@media (prefers-reduced-motion: reduce) { .floor::before { animation: none; } }

@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AgentCard, api, CHAT_URL, REPO, Retrieved, STATIC, STATIC_NOTE, Turn } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
+import { Scramble } from "../components/Scramble";
 
 interface Message { role: "user" | "assistant"; content: string; turn?: Turn; flagged?: boolean }
 
@@ -19,7 +20,7 @@ export function Chat() {
   return (
     <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-8 lg:grid-cols-[280px_1fr] lg:px-6">
       <aside className="space-y-4">
-        <h1 className="font-display text-[28px] font-semibold leading-8">Launch agent</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-8"><Scramble text="Launch agent" /></h1>
         {agents.error && <p className="text-oxide">{agents.error}</p>}
         {agents.data?.length === 0 && <p className="text-paper-dim">No shipped agents yet. <Link className="underline" to="/new">Start a forge run</Link>.</p>}
         <label className="block">
