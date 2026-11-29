@@ -37,7 +37,16 @@ class Agent:
         self.tables = {d.record.name: d.table for d in docs if d.table is not None}
         self.index = HybridIndex(chunk_docs(docs, definition.knowledge.chunking), embedder)
         self.tool_names = [t.name for t in definition.tools]
+        self.functions = [TOOLS[n].as_function(self._note(n)) for n in self.tool_names if n in TOOLS]
         self.system_prompt = definition.system_prompt()
+
+    def _note(self, tool: str) -> str:
+        """Tell the model what its tables actually hold, so it stops searching them for terms and policies."""
+        if tool != "csv_lookup" or not self.tables:
+            return ""
+        tables = "; ".join(f"{name} ({', '.join(map(str, t.columns))})" for name, t in self.tables.items())
+        return (f"This agent's tables and their only columns: {tables}. Anything else (policies, terms, fees, "
+                "procedures) is in the document passages, not in a table: answer it from the passages.")
 
     @classmethod
     def from_file(cls, path: Path, llm: LLM, embedder) -> "Agent":
@@ -103,7 +112,7 @@ class Agent:
         provider rejects that turn or the model answers in something other than JSON."""
         model = self.definition.model
         if allow_tools and self.tool_names:
-            native = self.llm.chat_tools(messages, [TOOLS[n].as_function() for n in self.tool_names if n in TOOLS],
+            native = self.llm.chat_tools(messages, self.functions,
                                          temperature=model.temperature, max_tokens=model.max_tokens,
                                          role="Agent", prompt_id="agent-tools")
             if native and "tool" in native:
@@ -125,10 +134,13 @@ class Agent:
                 result = run_tool(name, reply.get("input") or {}, {"tables": self.tables, "today": self.today},
                                   self.tool_names)
                 turn["tool_calls"].append({"tool": name, "input": reply.get("input"), "output": result})
+                # an empty lookup usually means the fact is in the passages, not the table; say so
+                empty = ("No rows matched. If the table doesn't hold this, answer from the document passages "
+                         "instead of saying nothing was found.\n") if result.get("matched") == 0 else ""
                 messages += [
                     {"role": "assistant", "content": json.dumps(reply)},
                     {"role": "user", "content": f"Tool result from {name}:\n{json.dumps(result, default=str)[:3000]}\n"
-                                                "Call another tool or give your answer as JSON."},
+                                                f"{empty}Call another tool or give your answer as JSON."},
                 ]
                 continue
             if wants_tool:

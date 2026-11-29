@@ -109,6 +109,25 @@ def test_calculator_question_produces_a_native_tool_call():
     assert "response_format" not in client.requests[0]  # JSON mode and native tools don't mix
 
 
+def test_csv_tool_description_names_the_agents_tables_and_columns():
+    client = FakeClient([tool_call("calculator", {"expression": "5 * 1280.89"}), text(ANSWER)])
+    procurement_agent(client).ask(QUESTION)
+
+    csv = next(t["function"] for t in client.requests[0]["tools"] if t["function"]["name"] == "csv_lookup")
+    assert "catalogue.csv (" in csv["description"] and "unit_price_usd" in csv["description"]
+    assert "not in a table" in csv["description"]  # terms and policies live in the passages
+
+
+def test_empty_lookup_points_the_model_back_to_the_passages():
+    lookup = {"table": "catalogue.csv", "filters": [{"column": "supplier", "op": "equals", "value": "Nobody Ltd"}]}
+    client = FakeClient([tool_call("csv_lookup", lookup), text(ANSWER)])
+    turn = procurement_agent(client).ask("What are Nobody Ltd's payment terms?")
+
+    assert turn["tool_calls"][0]["output"]["matched"] == 0
+    follow_up = client.requests[1]["messages"][-1]["content"]
+    assert "No rows matched" in follow_up and "document passages" in follow_up
+
+
 def test_rejected_native_tool_call_falls_back_to_json_actions():
     rejected = BadRequestError("tool_use_failed", response=httpx.Response(400, request=httpx.Request("POST", "http://x")),
                                body=None)

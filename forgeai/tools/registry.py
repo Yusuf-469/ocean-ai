@@ -25,9 +25,10 @@ class ToolSpec:
     run: Callable[[dict, dict], dict]
     parameters: dict  # JSON schema of the input, for the provider's native tool calling
 
-    def as_function(self) -> dict:
-        return {"type": "function",
-                "function": {"name": self.name, "description": self.description, "parameters": self.parameters}}
+    def as_function(self, note: str = "") -> dict:
+        """note: agent-specific detail appended to the description, e.g. the agent's own table columns."""
+        return {"type": "function", "function": {"name": self.name, "description": f"{self.description} {note}".strip(),
+                                                 "parameters": self.parameters}}
 
 
 def _string(description: str) -> dict:
