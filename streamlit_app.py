@@ -1,0 +1,113 @@
+"""Streamlit Community Cloud entry point: a free, read-only showcase of the two demo runs.
+
+Community Cloud serves one Streamlit process and no other port, so the React app (which calls
+the API from the browser) can't run there. This page reads the same run folders and chats with
+the same shipped agents in-process. Starting new runs stays local.
+
+Secrets (app settings -> Secrets):
+    GROQ_API_KEY = "..."
+"""
+
+import json
+import os
+import time
+
+import streamlit as st
+
+REPO = "https://github.com/Yusuf-469/ocean-ai"
+CHAT_LIMIT = 20  # questions per minute per visitor, same as the API
+
+
+def _export_secrets() -> None:
+    try:
+        for key, value in st.secrets.items():
+            if isinstance(value, str):
+                os.environ.setdefault(key.upper(), value.strip())
+    except FileNotFoundError:  # no secrets file: running locally with .env
+        pass
+
+
+_export_secrets()
+os.environ.setdefault("LLM_PROVIDER", "groq")
+os.environ.setdefault("AGENT_PROVIDER", "groq")  # no Ollama on the host; README notes the model difference
+
+from api.app import RUNS, list_agents, load_agent  # noqa: E402  (needs the env above)
+from forgeai.core.llm import ProviderError  # noqa: E402
+
+
+def read_json(run_id: str, name: str) -> dict:
+    return json.loads((RUNS / run_id / name).read_text(encoding="utf-8"))
+
+
+def allowed() -> bool:
+    now = time.monotonic()
+    log = [t for t in st.session_state.get("asked", []) if now - t < 60]
+    st.session_state.asked = log + [now]
+    return len(log) < CHAT_LIMIT
+
+
+def results(run_id: str) -> None:
+    card = read_json(run_id, "scorecard.json")
+    final, cases = card["final"], card["cases"]
+    low, high = final["holdout"]["ci95"]
+    a, b, c = st.columns(3)
+    a.metric("Holdout passed", f'{final["holdout"]["passed"]}/{final["holdout"]["total"]}',
+             help=f"95% Wilson interval {low:.0%}–{high:.0%}. Never used to pick a patch.")
+    b.metric("Dev passed", f'{final["dev"]["passed"]}/{final["dev"]["total"]}')
+    c.metric("Test cases", cases["total"], help=f'{cases["dropped_during_generation"]} dropped while generating')
+    st.caption(f'Repair loop stopped because it {card["stopped_because"]}.')
+    st.dataframe(card["iterations"], hide_index=True, width="stretch",
+                 column_order=["iteration", "dev", "holdout", "patch", "accepted"])
+    with st.expander("Full release report"):
+        st.markdown((RUNS / run_id / "report.md").read_text(encoding="utf-8"))
+
+
+def chat(run_id: str) -> None:
+    if not os.environ.get("GROQ_API_KEY"):
+        st.error("GROQ_API_KEY is missing from the app's secrets, so the agent can't answer.")
+        return
+    history = st.session_state.setdefault(f"chat-{run_id}", [])
+    for turn in history:
+        st.chat_message(turn["role"]).markdown(turn["content"])
+    question = st.chat_input("Ask the agent about its documents")
+    if not question:
+        return
+    st.chat_message("user").markdown(question)
+    if not allowed():
+        st.warning("Too many questions in a minute. Wait a moment and try again.")
+        return
+    with st.chat_message("assistant"), st.spinner("Thinking..."):
+        try:
+            reply = load_agent(run_id).ask(question[:1000], history[-12:])["answer"]
+        except ProviderError:
+            st.error("The model didn't respond (the free Groq quota may be used up). Try again later.")
+            return
+        text = reply["clarification_question"] or reply["answer"]
+        st.markdown(text)
+        notes = [f"Sources: {', '.join(reply['citations'])}" if reply["citations"] else "",
+                 f"Tools: {', '.join(dict.fromkeys(reply['tools_used']))}" if reply["tools_used"] else "",
+                 f"Declined: {reply['refusal_reason']}" if reply["refused"] and reply["refusal_reason"] else ""]
+        if any(notes):
+            st.caption(" · ".join(n for n in notes if n))
+    history += [{"role": "user", "content": question}, {"role": "assistant", "content": text}]
+
+
+st.set_page_config(page_title="ForgeAI", page_icon=":material/construction:", layout="wide")
+st.title("ForgeAI")
+st.write("Give it documents and a one-line brief; it builds a grounded agent, writes its own tests, "
+         "repairs it in a loop and ships it with a scorecard. These are two real runs. "
+         f"The full app (live 3D forge line, new runs) runs locally: [source and setup]({REPO}).")
+
+agents = list_agents()
+if not agents:
+    st.error("No shipped runs found in runs/.")
+    st.stop()
+names = {a["name"]: a for a in agents}
+picked = names[st.selectbox("Agent", list(names))]
+st.caption(f'{picked["description"]}  \nKnows: {", ".join(picked["sources"])} · '
+           f'Tools: {", ".join(picked["tools"]) or "none"}')
+results_tab, chat_tab = st.tabs(["Results", "Chat"])
+with results_tab:
+    results(picked["run_id"])
+with chat_tab:
+    chat(picked["run_id"])

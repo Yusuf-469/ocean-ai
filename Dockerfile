@@ -12,8 +12,6 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/app/.cache/hf
 WORKDIR /app
 
-# CPU-only torch first, so sentence-transformers doesn't pull the multi-GB CUDA build
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

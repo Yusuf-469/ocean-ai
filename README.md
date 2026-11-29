@@ -183,10 +183,14 @@ tests/         offline tests with a scripted fake model
 
 ## Hosting
 
-`Dockerfile` builds one container (FastAPI serving the React build) for Hugging Face Spaces. Set `GROQ_API_KEY` as a
-Space secret. Set `FORGE_ACCESS_CODE` too: browsing the demo runs and chatting is open, but starting a new forge run
-needs the code, so visitors can't use up the API quota.
+**Free showcase (Streamlit Community Cloud).** `streamlit_app.py` shows the two demo runs (scores, iterations,
+release report) and chats with their shipped agents. Deploy it from share.streamlit.io with Python 3.11 and the
+secret `GROQ_API_KEY`. Community Cloud serves only the Streamlit port, so the React app and new runs stay local.
 
-A Space can't reach a local Ollama, so the hosted agent answers on Groq (`AGENT_PROVIDER` defaults to `LLM_PROVIDER`,
-i.e. `openai/gpt-oss-20b`). The scores on the committed certificates were measured with `llama3.1:8b`; hosted chat
+**Full app (Docker).** `Dockerfile` builds one container (FastAPI serving the React build) on port 7860 for any
+Docker host (Hugging Face Docker Spaces now need a paid plan). Set `GROQ_API_KEY`, and `FORGE_ACCESS_CODE` so
+visitors can browse and chat but can't start runs that use up the API quota.
+
+Neither host can reach a local Ollama, so hosted chat answers on Groq (`openai/gpt-oss-20b`). The scores on the
+committed certificates were measured with `llama3.1:8b`; hosted chat
 uses the same agent definitions on a different model, so its answers can differ from the graded ones.
