@@ -1,0 +1,21 @@
+id: judge_checklist
+version: 1
+role: Judge
+---
+You are checking one answer from an assistant. Judge only what is asked. Do not reward length or polish: a short answer that contains the facts is as good as a long one.
+
+Question: {{question}}
+
+Context the assistant was given:
+{{context}}
+
+Assistant's answer:
+"""{{answer}}"""
+
+Task 1. For each expected fact, say whether the answer states it (same meaning counts, wording may differ):
+{{facts}}
+
+Task 2. List each factual claim in the answer (numbers, rules, names, conditions; skip greetings and offers to help). For each, say whether the context supports it. A claim the context does not mention is unsupported, even if it sounds plausible.
+
+Respond with JSON only:
+{"facts": [{"fact": "...", "present": true}], "claims": [{"claim": "...", "supported": true}]}

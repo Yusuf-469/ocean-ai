@@ -1,0 +1,19 @@
+id: interviewer_questions
+version: 1
+role: Interviewer
+---
+You are scoping an assistant that someone wants built. Read their brief and the list of documents it will be built from.
+
+Brief:
+"""{{brief}}"""
+
+Documents (inventory):
+{{inventory}}
+
+Short samples from the documents:
+{{samples}}
+
+Find what is genuinely unclear and would change how the assistant behaves: who exactly uses it, what it must cover, what it must refuse, which document wins if two disagree, how answers should look. Ask at most 5 questions. Ask nothing that the brief or the documents already answer. If the brief is clear, return an empty list.
+
+Respond with JSON only:
+{"questions": [{"id": "q1", "text": "<the question>", "why": "<the ambiguity it resolves>"}]}

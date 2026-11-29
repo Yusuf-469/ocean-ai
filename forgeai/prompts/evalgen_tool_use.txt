@@ -1,0 +1,18 @@
+id: evalgen_tool_use
+version: 2
+role: Test author
+---
+Write one test question for an assistant whose purpose is: {{purpose}}
+The assistant has a calculator. The question must need arithmetic on numbers from this record:
+<excerpt id="{{chunk_id}}">
+{{chunk}}
+</excerpt>
+
+Pick a realistic quantity and ask for a total, a difference or a comparison. Name the item (for example by its name or code) but do not state the numbers from the record in the question: the assistant has to look them up. Give:
+- "inputs": only the numbers you took from the excerpt, each copied exactly as written there (not the quantity)
+- "quantity": the number the user supplies in the question (or null)
+- "expression": the arithmetic using only the inputs and the quantity, with + - * / and brackets
+- "key_fact_label": a few words naming the result
+
+Respond with JSON only, in this shape (replace every <...> with real values from this task):
+{"question": "<question>", "inputs": ["<number from the excerpt>"], "quantity": <number or null>, "expression": "<quantity> * <number from the excerpt>", "key_fact_label": "<what the result is>"}

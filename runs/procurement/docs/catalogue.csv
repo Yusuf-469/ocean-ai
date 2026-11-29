@@ -1,0 +1,80 @@
+part_no,description,category,engine_maker,engine_model,vessel,supplier,unit_price_usd,unit,lead_time_days,stock_qty
+NW-FLT-1003,"Fuel oil filter element, 6S50MC-C",filters,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Orient Seaparts,76.57,piece,5,3
+NW-FLT-1007,"Lube oil filter cartridge, 6S50MC-C",filters,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Hanse Pumps & Valves,61.40,piece,28,0
+NW-FLT-1010,"Air intake filter mat, 6S50MC-C",filters,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Kestrel Engineering Supply,82.04,piece,14,20
+NW-GSK-1025,"Cylinder head gasket, 6S50MC-C",gaskets & seals,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Baltic Marine Spares,137.74,piece,14,3
+NW-GSK-1033,"Crankcase door seal, 6S50MC-C",gaskets & seals,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Baltic Marine Spares,85.51,piece,28,0
+NW-INJ-1040,"Fuel injector nozzle, 6S50MC-C",injection,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Baltic Marine Spares,964.94,piece,5,20
+NW-INJ-1051,"Fuel pump plunger & barrel, 6S50MC-C",injection,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Orient Seaparts,2244.90,piece,10,24
+NW-PST-1054,"Piston ring set, 6S50MC-C",pistons & liners,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Kestrel Engineering Supply,1471.82,set,7,2
+NW-PST-1064,"Cylinder liner, 6S50MC-C",pistons & liners,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Orient Seaparts,9623.16,piece,7,8
+NW-PMP-1077,"Jacket water pump mechanical seal, 6S50MC-C",pumps,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Kestrel Engineering Supply,499.53,piece,7,4
+NW-PMP-1094,"Lube oil pump gear set, 6S50MC-C",pumps,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Kestrel Engineering Supply,2805.97,set,7,1
+NW-VLV-1103,"Exhaust valve spindle, 6S50MC-C",valves,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Hanse Pumps & Valves,2674.09,piece,10,24
+NW-VLV-1120,"Starting air valve, 6S50MC-C",valves,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Hanse Pumps & Valves,1280.89,piece,35,0
+NW-VLV-1127,"Safety valve, 6S50MC-C",valves,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Hanse Pumps & Valves,343.34,piece,10,10
+NW-BRG-1138,"Main bearing shell, 6S50MC-C",bearings,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Hanse Pumps & Valves,2102.77,piece,28,0
+NW-TRB-1150,"Turbocharger bearing kit, 6S50MC-C",turbocharger,MAN Energy Solutions,6S50MC-C,Northwind Aurora; Northwind Kestrel,Baltic Marine Spares,1558.48,set,14,24
+NW-FLT-1166,"Fuel oil filter element, 5G60ME-C",filters,MAN Energy Solutions,5G60ME-C,Northwind Tern,Baltic Marine Spares,80.80,piece,21,2
+NW-FLT-1174,"Lube oil filter cartridge, 5G60ME-C",filters,MAN Energy Solutions,5G60ME-C,Northwind Tern,Baltic Marine Spares,45.24,piece,14,3
+NW-FLT-1188,"Air intake filter mat, 5G60ME-C",filters,MAN Energy Solutions,5G60ME-C,Northwind Tern,Orient Seaparts,151.26,piece,21,3
+NW-GSK-1195,"Cylinder head gasket, 5G60ME-C",gaskets & seals,MAN Energy Solutions,5G60ME-C,Northwind Tern,Kestrel Engineering Supply,232.79,piece,21,3
+NW-GSK-1212,"Exhaust valve O-ring kit, 5G60ME-C",gaskets & seals,MAN Energy Solutions,5G60ME-C,Northwind Tern,Baltic Marine Spares,35.03,set,5,12
+NW-GSK-1228,"Crankcase door seal, 5G60ME-C",gaskets & seals,MAN Energy Solutions,5G60ME-C,Northwind Tern,Orient Seaparts,135.49,piece,21,4
+NW-INJ-1232,"Fuel pump plunger & barrel, 5G60ME-C",injection,MAN Energy Solutions,5G60ME-C,Northwind Tern,Kestrel Engineering Supply,2817.62,piece,56,0
+NW-PST-1244,"Cylinder liner, 5G60ME-C",pistons & liners,MAN Energy Solutions,5G60ME-C,Northwind Tern,Hanse Pumps & Valves,9905.46,piece,7,20
+NW-PMP-1257,"Jacket water pump mechanical seal, 5G60ME-C",pumps,MAN Energy Solutions,5G60ME-C,Northwind Tern,Hanse Pumps & Valves,411.64,piece,5,12
+NW-VLV-1269,"Starting air valve, 5G60ME-C",valves,MAN Energy Solutions,5G60ME-C,Northwind Tern,Hanse Pumps & Valves,1259.31,piece,28,0
+NW-VLV-1285,"Safety valve, 5G60ME-C",valves,MAN Energy Solutions,5G60ME-C,Northwind Tern,Hanse Pumps & Valves,341.41,piece,14,6
+NW-BRG-1297,"Crosshead bearing shell, 5G60ME-C",bearings,MAN Energy Solutions,5G60ME-C,Northwind Tern,Hanse Pumps & Valves,1899.86,piece,14,12
+NW-TRB-1306,"Turbocharger bearing kit, 5G60ME-C",turbocharger,MAN Energy Solutions,5G60ME-C,Northwind Tern,Hanse Pumps & Valves,1019.70,set,5,1
+NW-FLT-1321,"Fuel oil filter element, 6L32",filters,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Baltic Marine Spares,63.57,piece,21,4
+NW-FLT-1328,"Lube oil filter cartridge, 6L32",filters,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Hanse Pumps & Valves,105.60,piece,14,2
+NW-FLT-1332,"Air intake filter mat, 6L32",filters,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Baltic Marine Spares,156.90,piece,5,20
+NW-GSK-1348,"Cylinder head gasket, 6L32",gaskets & seals,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Kestrel Engineering Supply,118.13,piece,14,12
+NW-GSK-1351,"Exhaust valve O-ring kit, 6L32",gaskets & seals,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Kestrel Engineering Supply,71.69,set,10,10
+NW-GSK-1358,"Crankcase door seal, 6L32",gaskets & seals,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Hanse Pumps & Valves,68.16,piece,14,20
+NW-INJ-1361,"Fuel injector nozzle, 6L32",injection,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Baltic Marine Spares,747.14,piece,5,1
+NW-INJ-1377,"Fuel pump plunger & barrel, 6L32",injection,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Kestrel Engineering Supply,2669.58,piece,28,0
+NW-PMP-1386,"Jacket water pump mechanical seal, 6L32",pumps,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Hanse Pumps & Valves,553.75,piece,21,4
+NW-PMP-1395,"Lube oil pump gear set, 6L32",pumps,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Orient Seaparts,1843.83,set,10,4
+NW-VLV-1408,"Exhaust valve spindle, 6L32",valves,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Hanse Pumps & Valves,3337.37,piece,5,2
+NW-VLV-1412,"Starting air valve, 6L32",valves,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Hanse Pumps & Valves,2118.58,piece,7,6
+NW-VLV-1429,"Safety valve, 6L32",valves,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Hanse Pumps & Valves,527.35,piece,21,12
+NW-BRG-1444,"Main bearing shell, 6L32",bearings,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Baltic Marine Spares,2203.09,piece,10,20
+NW-TRB-1451,"Turbocharger nozzle ring, 6L32",turbocharger,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Baltic Marine Spares,4471.10,piece,7,20
+NW-TRB-1465,"Turbocharger bearing kit, 6L32",turbocharger,Wartsila,6L32,Northwind Aurora; Northwind Petrel,Orient Seaparts,1531.22,set,10,40
+NW-FLT-1482,"Fuel oil filter element, 6EY22ALW",filters,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Baltic Marine Spares,85.27,piece,56,0
+NW-FLT-1487,"Air intake filter mat, 6EY22ALW",filters,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Orient Seaparts,130.57,piece,21,12
+NW-GSK-1491,"Cylinder head gasket, 6EY22ALW",gaskets & seals,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Baltic Marine Spares,90.58,piece,21,3
+NW-GSK-1502,"Exhaust valve O-ring kit, 6EY22ALW",gaskets & seals,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Kestrel Engineering Supply,46.41,set,10,1
+NW-GSK-1518,"Crankcase door seal, 6EY22ALW",gaskets & seals,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Baltic Marine Spares,111.69,piece,7,4
+NW-INJ-1529,"Fuel injector nozzle, 6EY22ALW",injection,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Hanse Pumps & Valves,904.18,piece,7,3
+NW-INJ-1544,"Fuel pump plunger & barrel, 6EY22ALW",injection,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Kestrel Engineering Supply,2491.67,piece,7,1
+NW-PST-1561,"Piston ring set, 6EY22ALW",pistons & liners,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Hanse Pumps & Valves,792.83,set,10,4
+NW-PST-1570,"Cylinder liner, 6EY22ALW",pistons & liners,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Baltic Marine Spares,10589.47,piece,7,4
+NW-PMP-1577,"Jacket water pump mechanical seal, 6EY22ALW",pumps,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Kestrel Engineering Supply,473.37,piece,7,40
+NW-PMP-1581,"Lube oil pump gear set, 6EY22ALW",pumps,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Orient Seaparts,2571.20,set,14,20
+NW-VLV-1589,"Exhaust valve spindle, 6EY22ALW",valves,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Baltic Marine Spares,3667.59,piece,7,6
+NW-VLV-1592,"Starting air valve, 6EY22ALW",valves,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Hanse Pumps & Valves,1719.57,piece,14,8
+NW-VLV-1601,"Safety valve, 6EY22ALW",valves,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Kestrel Engineering Supply,457.57,piece,5,10
+NW-BRG-1614,"Main bearing shell, 6EY22ALW",bearings,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Kestrel Engineering Supply,1764.88,piece,10,2
+NW-BRG-1618,"Crosshead bearing shell, 6EY22ALW",bearings,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Orient Seaparts,2184.98,piece,14,40
+NW-TRB-1629,"Turbocharger nozzle ring, 6EY22ALW",turbocharger,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Kestrel Engineering Supply,6212.47,piece,14,40
+NW-TRB-1641,"Turbocharger bearing kit, 6EY22ALW",turbocharger,Yanmar,6EY22ALW,Northwind Kestrel; Northwind Tern,Orient Seaparts,1279.95,set,10,1
+NW-FLT-1653,"Fuel oil filter element, 6DE-23",filters,Daihatsu,6DE-23,Northwind Petrel,Orient Seaparts,67.14,piece,7,12
+NW-FLT-1668,"Lube oil filter cartridge, 6DE-23",filters,Daihatsu,6DE-23,Northwind Petrel,Kestrel Engineering Supply,94.79,piece,21,6
+NW-FLT-1672,"Air intake filter mat, 6DE-23",filters,Daihatsu,6DE-23,Northwind Petrel,Kestrel Engineering Supply,74.74,piece,7,4
+NW-GSK-1684,"Exhaust valve O-ring kit, 6DE-23",gaskets & seals,Daihatsu,6DE-23,Northwind Petrel,Baltic Marine Spares,38.75,set,21,40
+NW-GSK-1694,"Crankcase door seal, 6DE-23",gaskets & seals,Daihatsu,6DE-23,Northwind Petrel,Hanse Pumps & Valves,130.88,piece,5,40
+NW-INJ-1711,"Fuel injector nozzle, 6DE-23",injection,Daihatsu,6DE-23,Northwind Petrel,Baltic Marine Spares,870.30,piece,7,4
+NW-INJ-1721,"Fuel pump plunger & barrel, 6DE-23",injection,Daihatsu,6DE-23,Northwind Petrel,Baltic Marine Spares,1556.68,piece,14,2
+NW-PST-1732,"Piston ring set, 6DE-23",pistons & liners,Daihatsu,6DE-23,Northwind Petrel,Orient Seaparts,1422.41,set,21,12
+NW-PST-1741,"Cylinder liner, 6DE-23",pistons & liners,Daihatsu,6DE-23,Northwind Petrel,Hanse Pumps & Valves,6910.66,piece,14,12
+NW-PMP-1754,"Jacket water pump mechanical seal, 6DE-23",pumps,Daihatsu,6DE-23,Northwind Petrel,Hanse Pumps & Valves,422.58,piece,7,12
+NW-VLV-1761,"Exhaust valve spindle, 6DE-23",valves,Daihatsu,6DE-23,Northwind Petrel,Hanse Pumps & Valves,2507.24,piece,7,2
+NW-VLV-1766,"Starting air valve, 6DE-23",valves,Daihatsu,6DE-23,Northwind Petrel,Baltic Marine Spares,1548.43,piece,21,8
+NW-BRG-1775,"Main bearing shell, 6DE-23",bearings,Daihatsu,6DE-23,Northwind Petrel,Baltic Marine Spares,1557.31,piece,14,24
+NW-BRG-1782,"Crosshead bearing shell, 6DE-23",bearings,Daihatsu,6DE-23,Northwind Petrel,Hanse Pumps & Valves,3069.78,piece,21,10
+NW-TRB-1794,"Turbocharger nozzle ring, 6DE-23",turbocharger,Daihatsu,6DE-23,Northwind Petrel,Kestrel Engineering Supply,5388.26,piece,14,6
+NW-TRB-1807,"Turbocharger bearing kit, 6DE-23",turbocharger,Daihatsu,6DE-23,Northwind Petrel,Hanse Pumps & Valves,2077.83,set,7,12

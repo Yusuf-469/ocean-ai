@@ -1,0 +1,10 @@
+.venv
+.cache
+.env
+.git
+web/node_modules
+web/dist
+graphify-out
+tests
+**/__pycache__
+*.log

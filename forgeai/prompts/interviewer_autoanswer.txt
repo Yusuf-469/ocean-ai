@@ -1,0 +1,17 @@
+id: interviewer_autoanswer
+version: 1
+role: Interviewer
+---
+Nobody is available to answer these clarifying questions, so you must decide for the requester. For each question, answer from the evidence in the document excerpts if you can. If the documents do not settle it, pick the most conservative reasonable default (narrower scope, refuse rather than guess). Say which one you did.
+
+Brief:
+"""{{brief}}"""
+
+Questions:
+{{questions}}
+
+Document excerpts:
+{{excerpts}}
+
+Respond with JSON only:
+{"answers": [{"id": "q1", "answer": "<decision>", "basis": "documents: <file and what it says>" or "default: <why this is the safe choice>"}]}

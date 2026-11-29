@@ -1,0 +1,84 @@
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* One dark theme, done properly. Colour means something: heat = running now,
+   verified = passed, oxide = failed. Never decoration. */
+:root {
+  --hull: 23 27 33;
+  --bulkhead: 31 37 45;
+  --seam: 46 54 64;
+  --blueprint: 36 66 90;
+  --paper: 231 226 215;
+  --paper-dim: 154 163 173;
+  --heat: 232 137 43;
+  --verified: 79 163 154;
+  --oxide: 208 100 74;
+  --idle: 138 146 156;
+  --chart-holdout: 91 143 214;
+  color-scheme: dark;
+}
+
+html {
+  background: rgb(var(--hull));
+  color: rgb(var(--paper));
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: rgb(var(--hull));
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--paper));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: rgb(var(--blueprint));
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* the blueprint grid, used on the workspace canvas only */
+.blueprint-grid {
+  background-color: rgb(var(--hull));
+  background-image:
+    linear-gradient(rgb(var(--blueprint) / 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--blueprint) / 0.28) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.prose-report h1 { font-family: "Barlow Condensed", sans-serif; font-size: 28px; line-height: 32px; font-weight: 600; margin: 0 0 12px; }
+.prose-report h2 { font-family: "Barlow Condensed", sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 28px 0 8px; }
+.prose-report h3 { font-weight: 600; margin: 20px 0 6px; }
+.prose-report p, .prose-report li { max-width: 72ch; color: rgb(var(--paper)); }
+.prose-report ul { padding-left: 20px; list-style: disc; }
+.prose-report table { border-collapse: collapse; margin: 8px 0; font-size: 13px; line-height: 20px; }
+.prose-report th, .prose-report td { border: 1px solid rgb(var(--seam)); padding: 4px 8px; text-align: left; vertical-align: top; }
+.prose-report th { color: rgb(var(--paper-dim)); font-weight: 500; }
+.prose-report code { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+.prose-report blockquote { border-left: 2px solid rgb(var(--heat)); padding-left: 12px; color: rgb(var(--paper)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

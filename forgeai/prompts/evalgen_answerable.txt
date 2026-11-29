@@ -1,0 +1,16 @@
+id: evalgen_answerable
+version: 1
+role: Test author
+---
+Write one test question for an assistant whose purpose is: {{purpose}}
+Audience: {{audience}}
+
+The question must be answerable from this excerpt alone:
+<excerpt id="{{chunk_id}}">
+{{chunk}}
+</excerpt>
+
+Write it the way a real user would ask, without quoting the excerpt's wording. Then list 2 to 4 key facts a correct answer must contain. Each key fact must be a short phrase (2 to 8 words) copied exactly, character for character, from the excerpt: numbers, names, durations, conditions. Do not combine or reword facts.
+
+Respond with JSON only:
+{"question": "...", "key_facts": ["...", "..."]}

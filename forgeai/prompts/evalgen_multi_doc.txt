@@ -1,0 +1,18 @@
+id: evalgen_multi_doc
+version: 1
+role: Test author
+---
+Write one test question for an assistant whose purpose is: {{purpose}}
+
+A correct answer must need BOTH excerpts below, from two different documents:
+<excerpt id="{{chunk_a_id}}">
+{{chunk_a}}
+</excerpt>
+<excerpt id="{{chunk_b_id}}">
+{{chunk_b}}
+</excerpt>
+
+Write a realistic question that combines the two. Then give key facts: at least one copied exactly from the first excerpt and at least one copied exactly from the second. Each fact is a short phrase (2 to 8 words), character for character.
+
+Respond with JSON only:
+{"question": "...", "facts_a": ["..."], "facts_b": ["..."]}

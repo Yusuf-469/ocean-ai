@@ -1,0 +1,21 @@
+Synthesis prompt used to create the documents in docs/ (LLM-generated, fictional company).
+
+You are writing internal HR policy documents for "Northwind Marine", a fictional ship-management
+company with shore offices in Mumbai and Singapore. Write three separate policies in plain
+corporate English, with numbered sections and concrete numbers (days, amounts, deadlines),
+so that an employee could answer specific questions from them:
+
+1. Leave Policy: annual leave entitlement and accrual, carry-forward limit and deadline,
+   sick leave and when a medical certificate is needed, maternity, paternity, compassionate
+   and unpaid leave, how and how early to apply, encashment on leaving the company, and a
+   section on taking leave next to a business trip that refers to the travel policy.
+2. Travel and Expenses Policy: approval before travel, flight class rules by flight length
+   and grade, hotel caps per city, daily allowances, ship visits and safety equipment,
+   expense claim deadline and receipt threshold, travel advances, and how costs are split
+   when an employee adds personal leave to a business trip.
+3. Code of Conduct: gifts and hospitality limits, conflicts of interest, anti-bribery and
+   facilitation payments, alcohol and drugs (shore and on board), harassment complaints,
+   data protection, social media, how to report concerns, and the disciplinary process.
+
+Do not include salary, pay scale or grade-band information anywhere. Keep each document
+between 500 and 900 words. Use USD for amounts. Output plain text with section headings.

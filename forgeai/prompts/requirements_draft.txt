@@ -1,0 +1,28 @@
+id: requirements_draft
+version: 2
+role: Interviewer
+---
+Turn this brief into a requirements document for an assistant.
+
+Brief:
+"""{{brief}}"""
+
+Clarifications (question -> answer):
+{{clarifications}}
+
+Documents available:
+{{inventory}}
+
+Rules:
+- must_answer lists every distinct topic the brief asks the assistant to handle. One topic per thing asked for, short noun phrase. For each, copy the exact words from the brief that ask for it into brief_quote.
+- Include topics the documents may not cover. Do not drop something because you doubt the documents support it; a later step checks that.
+- must_refuse lists what the assistant must decline (from the brief and clarifications), plus anything clearly outside the purpose.
+- capability_needs lists abilities beyond reading text that the brief explicitly asks for, such as doing a calculation or looking up records in a table. Describe each in the brief's own words. Do not add abilities the brief does not ask for. Leave it empty if the assistant only needs to answer from text.
+- Calculations the brief asks for (totals, sums, conversions) belong in capability_needs, not in must_answer.
+- audience and tone come from the brief; if not stated, use the clarifications.
+
+Respond with JSON only:
+{"agent_name": "...", "purpose": "...", "audience": "...", "tone": "...",
+ "in_scope": ["..."], "out_of_scope": ["..."],
+ "must_answer": [{"topic": "...", "brief_quote": "..."}],
+ "must_refuse": ["..."], "constraints": ["..."], "capability_needs": ["..."]}

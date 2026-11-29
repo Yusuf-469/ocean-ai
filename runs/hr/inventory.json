@@ -1,0 +1,71 @@
+[
+  {
+    "name": "code_of_conduct.pdf",
+    "kind": "pdf",
+    "status": "ok",
+    "detail": "",
+    "pages": 2,
+    "rows": 0,
+    "columns": [],
+    "chars": 3156,
+    "sha256": "e36bd6e2c666d11ad2c9db97c9a110ce4ce2d23f0f2dd164ce9eadb008646903",
+    "headings": [
+      "1. Our Principles",
+      "2. Gifts and Hospitality",
+      "3. Conflicts of Interest",
+      "4. Anti-Bribery",
+      "5. Alcohol and Drugs",
+      "6. Respect at Work and Harassment",
+      "7. Data Protection",
+      "7.2 A suspected data breach must be reported to the Data Protection Officer at",
+      "8. Social Media",
+      "9. Speaking Up",
+      "10. Breaches and Discipline"
+    ]
+  },
+  {
+    "name": "leave_policy.pdf",
+    "kind": "pdf",
+    "status": "ok",
+    "detail": "",
+    "pages": 2,
+    "rows": 0,
+    "columns": [],
+    "chars": 3110,
+    "sha256": "d2475be76c60c39a046d17e30190cd1b68783a39ca1e80272283437f8b6c2a0c",
+    "headings": [
+      "Northwind Marine - Leave Policy (Shore Staff)",
+      "1. Purpose",
+      "2. Annual Leave",
+      "3. Sick Leave",
+      "4. Parental Leave",
+      "5. Compassionate Leave",
+      "6. Unpaid Leave",
+      "7. How to Apply",
+      "8. Leave Combined with Business Travel",
+      "9. Leave Encashment",
+      "10. Public Holidays"
+    ]
+  },
+  {
+    "name": "travel_and_expenses_policy.docx",
+    "kind": "docx",
+    "status": "ok",
+    "detail": "",
+    "pages": 1,
+    "rows": 0,
+    "columns": [],
+    "chars": 3070,
+    "sha256": "dea768b6cf268152f784f4294bb818c16d63b930e684c1bf5d12376aaf7d2172",
+    "headings": [
+      "1. Approval",
+      "2. Flights",
+      "3. Hotels",
+      "4. Daily Allowance",
+      "5. Ship Visits",
+      "6. Expense Claims",
+      "7. Personal Leave Added to a Business Trip",
+      "8. Non-reimbursable Items"
+    ]
+  }
+]

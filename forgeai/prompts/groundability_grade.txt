@@ -1,0 +1,21 @@
+id: groundability_grade
+version: 2
+role: Data readiness checker
+---
+Decide whether these document excerpts contain the information needed for one topic an assistant must answer.
+
+Topic: {{topic}}
+What the requester asked: "{{brief_quote}}"
+
+Excerpts:
+{{excerpts}}
+
+Grades:
+- supported: the excerpts state the actual facts someone would need on this topic.
+- partial: some facts are there but clear parts of the topic are missing.
+- unsupported: nothing here answers it. Mentioning a related word is not support.
+
+If supported or partial, copy one sentence word for word from an excerpt as evidence, with that excerpt's id. The sentence must itself state a fact about this topic; a sentence about a neighbouring topic is not evidence. Do not paraphrase the quote. If unsupported, leave quote and chunk_id empty.
+
+Respond with JSON only:
+{"coverage": "supported|partial|unsupported", "chunk_id": "<excerpt id>", "quote": "<exact sentence>", "note": "<one line: what is covered or missing>"}

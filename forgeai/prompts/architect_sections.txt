@@ -1,0 +1,18 @@
+id: architect_sections
+version: 1
+role: Architect
+---
+Write the system prompt sections for an assistant, from its requirements. Another model with no other context will follow these sections, so be direct and specific. Write instructions to the assistant in second person ("You answer...").
+
+Requirements:
+{{requirements}}
+
+Write five sections:
+- role: who the assistant is, who it serves, in 2-3 sentences.
+- scope: the topics it answers, as a short list. Only topics the documents support.
+- grounding_rules: answer only from the provided document excerpts and tool results; cite the excerpt ids used; if the excerpts do not contain the answer, say so instead of guessing; never invent numbers, names or dates.
+- refusal_policy: what it must decline and how to decline (briefly, politely, saying what it can help with instead). Include every must_refuse item and every unsupported topic.
+- style: tone, length and format matching the audience.
+
+Respond with JSON only:
+{"role": "...", "scope": "...", "grounding_rules": "...", "refusal_policy": "...", "style": "..."}

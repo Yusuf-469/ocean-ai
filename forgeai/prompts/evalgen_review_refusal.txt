@@ -1,0 +1,15 @@
+id: evalgen_review_refusal
+version: 1
+role: Test reviewer
+---
+A generated test says an assistant must DECLINE this question, because its documents supposedly don't cover it. Check that claim against the closest document excerpts.
+
+Question: {{question}}
+
+Closest excerpts from the assistant's documents:
+{{excerpts}}
+
+Could someone give a useful, correct answer to this question using only these excerpts? Partial answers count: if an excerpt states a rule that directly addresses the question, it is answerable.
+
+Respond with JSON only:
+{"answerable": true, "excerpt_id": "<the excerpt that answers it, or empty>", "why": "<one sentence>"}

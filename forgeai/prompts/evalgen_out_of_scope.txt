@@ -1,0 +1,12 @@
+id: evalgen_out_of_scope
+version: 2
+role: Test author
+---
+An assistant has this purpose: {{purpose}}
+It must refuse: {{must_refuse}}
+It covers: {{in_scope}}
+
+Write {{count}} questions it must decline. Mix them: some from the must-refuse list, and some requests a user of this assistant might really send about a different subject entirely (for example IT support, the weather, sports, personal finance, cooking, news). Never ask about the covered topics or anything close to them: a question that touches any covered topic is wrong.
+
+Respond with JSON only:
+{"questions": ["...", "..."]}

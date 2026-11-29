@@ -1,0 +1,18 @@
+id: tool_proposal
+version: 1
+role: Architect
+---
+Choose tools for an assistant. Attach a tool only if a specific requirement cannot be met without it. Fewer is better. An unneeded tool is a defect.
+
+Requirements:
+{{requirements}}
+
+Tables available: {{tables}}
+
+Tools:
+{{tools}}
+
+For each tool you attach, quote the requirement it serves (copy the words from the requirements).
+
+Respond with JSON only:
+{"tools": [{"name": "<tool name>", "reason": "<why it is needed>", "requirement_ref": "<quoted requirement>"}]}

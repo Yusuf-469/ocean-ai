@@ -1,0 +1,18 @@
+id: evalgen_review_facts
+version: 2
+role: Test reviewer
+---
+You are reviewing a generated test case before it is used to grade an assistant. Remove only facts that do not belong: a fact belongs if a correct, complete answer to this question would state it, including its numbers, limits and conditions.
+
+Question: {{question}}
+
+Source excerpt(s):
+{{excerpts}}
+
+Candidate key facts:
+{{facts}}
+
+Mark a fact needed=false only when it is about a different rule or subject than the question asks about. Conditions and limits of the rule being asked about ARE needed.
+
+Respond with JSON only:
+{"facts": [{"fact": "<copied exactly>", "needed": true}], "question_is_clear": true}

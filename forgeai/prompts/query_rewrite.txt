@@ -1,0 +1,9 @@
+id: query_rewrite
+version: 1
+role: Agent
+---
+Rewrite the user's question as a search query for a document index. Keep exact names, codes and numbers. Add the formal terms a policy or catalogue would use. One line, no explanation.
+
+Question: {{question}}
+
+Respond with JSON only: {"query": "..."}

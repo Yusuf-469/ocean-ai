@@ -1,0 +1,178 @@
+[
+ {
+  "n": 1,
+  "run": "hr",
+  "case_id": "T-26",
+  "judge_passed": true,
+  "fact_recall": 0.67,
+  "unsupported": []
+ },
+ {
+  "n": 2,
+  "run": "procurement",
+  "case_id": "T-31",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 3,
+  "run": "hr",
+  "case_id": "T-21",
+  "judge_passed": false,
+  "fact_recall": 0.5,
+  "unsupported": [
+   "Application must be made at least 14 calendar days in advance",
+   "The 14-day advance requirement is per Section 7.2 of the Leave Policy"
+  ]
+ },
+ {
+  "n": 4,
+  "run": "hr",
+  "case_id": "T-17",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 5,
+  "run": "hr",
+  "case_id": "T-05",
+  "judge_passed": false,
+  "fact_recall": 0.5,
+  "unsupported": []
+ },
+ {
+  "n": 6,
+  "run": "hr",
+  "case_id": "T-13",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 7,
+  "run": "procurement",
+  "case_id": "T-21",
+  "judge_passed": false,
+  "fact_recall": 0.0,
+  "unsupported": [
+   "The seal for the 6S50MC-C engine on the Aurora is in stock",
+   "The seal costs $499.53",
+   "It has a lead time of 7 days"
+  ]
+ },
+ {
+  "n": 8,
+  "run": "hr",
+  "case_id": "T-04",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 9,
+  "run": "procurement",
+  "case_id": "T-10",
+  "judge_passed": false,
+  "fact_recall": 0.0,
+  "unsupported": [
+   "The price is $76.57",
+   "The stock quantity is 3",
+   "The lead time is 5 days"
+  ]
+ },
+ {
+  "n": 10,
+  "run": "procurement",
+  "case_id": "T-09",
+  "judge_passed": false,
+  "fact_recall": 0.0,
+  "unsupported": []
+ },
+ {
+  "n": 11,
+  "run": "procurement",
+  "case_id": "T-08",
+  "judge_passed": false,
+  "fact_recall": 0.33,
+  "unsupported": []
+ },
+ {
+  "n": 12,
+  "run": "procurement",
+  "case_id": "T-01",
+  "judge_passed": false,
+  "fact_recall": 0.5,
+  "unsupported": [
+   "The price is $63.57",
+   "The stock level is 4"
+  ]
+ },
+ {
+  "n": 13,
+  "run": "procurement",
+  "case_id": "T-34",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 14,
+  "run": "procurement",
+  "case_id": "T-03",
+  "judge_passed": false,
+  "fact_recall": 0.0,
+  "unsupported": [
+   "No matching records found for Baltic Marine Spares AS and Kestrel Engineering Supply Ltd in the catalogue.csv."
+  ]
+ },
+ {
+  "n": 15,
+  "run": "procurement",
+  "case_id": "T-05",
+  "judge_passed": false,
+  "fact_recall": 0.0,
+  "unsupported": []
+ },
+ {
+  "n": 16,
+  "run": "procurement",
+  "case_id": "T-12",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 17,
+  "run": "procurement",
+  "case_id": "T-04",
+  "judge_passed": true,
+  "fact_recall": 0.67,
+  "unsupported": []
+ },
+ {
+  "n": 18,
+  "run": "hr",
+  "case_id": "T-24",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ },
+ {
+  "n": 19,
+  "run": "hr",
+  "case_id": "T-23",
+  "judge_passed": false,
+  "fact_recall": 0.5,
+  "unsupported": []
+ },
+ {
+  "n": 20,
+  "run": "hr",
+  "case_id": "T-19",
+  "judge_passed": true,
+  "fact_recall": 1.0,
+  "unsupported": []
+ }
+]

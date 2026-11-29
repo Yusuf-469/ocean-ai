@@ -1,0 +1,14 @@
+id: repairer_section
+version: 1
+role: Repairer
+---
+One section of an assistant's system prompt is causing failures. Rewrite only this section to fix them. Keep everything in it that still applies. Stay under 180 words. Write it as instructions to the assistant.
+
+Section name: {{section}}
+Current text:
+"""{{current}}"""
+
+Failing cases and what went wrong:
+{{failures}}
+
+Respond with JSON only: {"text": "<the new section>", "change": "<one sentence on what you changed>"}

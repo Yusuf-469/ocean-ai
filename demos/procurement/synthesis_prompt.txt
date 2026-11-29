@@ -1,0 +1,24 @@
+Synthesis prompts used to create the documents in docs/ (LLM-generated, fictional company).
+
+-- catalogue.csv --
+Generate a spare-parts catalogue for "Northwind Marine", a fictional ship manager, as CSV with
+the columns: part_no, description, category, engine_maker, engine_model, vessel, supplier,
+unit_price_usd, unit, lead_time_days, stock_qty.
+Use five engine models (two-stroke main engines and four-stroke auxiliary engines), the vessels
+that carry them, and four fictional suppliers. Categories: filters, gaskets & seals, injection,
+pistons & liners, pumps, valves, bearings, turbocharger. Part numbers follow the pattern
+NW-<category code>-<4 digits>. Prices must be realistic for marine spares and vary by supplier.
+Around 80 rows. Some parts must be out of stock (stock_qty 0) with longer lead times.
+
+-- supplier_terms.pdf --
+Write a "Supplier Terms Summary" for the four suppliers in the catalogue. For each supplier give:
+payment terms (net days), any early-payment discount, currency, warranty period, return window
+and restocking fee, and price validity. Use numbered sections, one per supplier, plus a short
+general section. Plain corporate English, 400-700 words.
+
+-- delivery_moq_policy.pdf --
+Write a "Delivery and Minimum Order Policy" covering: minimum order value or quantity per
+supplier, the small-order fee charged below the minimum, delivery charges to the main ports
+(Singapore, Rotterdam, Fujairah, Mumbai), expedited delivery and its surcharge, delivery
+directly to a vessel at anchorage, and who to contact for urgent (vessel-not-under-command)
+requests. Do not mention customs duty or import taxes. Plain corporate English, 400-700 words.

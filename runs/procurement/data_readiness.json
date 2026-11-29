@@ -1,0 +1,158 @@
+{
+  "documents": [
+    {
+      "name": "catalogue.csv",
+      "kind": "csv",
+      "status": "ok",
+      "detail": "",
+      "pages": 0,
+      "rows": 79,
+      "columns": [
+        "part_no",
+        "description",
+        "category",
+        "engine_maker",
+        "engine_model",
+        "vessel",
+        "supplier",
+        "unit_price_usd",
+        "unit",
+        "lead_time_days",
+        "stock_qty"
+      ],
+      "chars": 11571,
+      "sha256": "642a574352402276711fd104320fc9282615a67da7b09c11be2d0ea4d1f850f7",
+      "headings": []
+    },
+    {
+      "name": "delivery_moq_policy.pdf",
+      "kind": "pdf",
+      "status": "ok",
+      "detail": "",
+      "pages": 1,
+      "rows": 0,
+      "columns": [],
+      "chars": 2041,
+      "sha256": "93d3b5630f85417e16d1ef262d6f74c44f387fbb4074c4bc962a93165cfd5cff",
+      "headings": [
+        "Policy",
+        "1. Minimum Orders",
+        "2. Delivery Charges to Port",
+        "3. Expedited Delivery",
+        "4. Delivery to a Vessel at Anchorage",
+        "5. Out-of-Stock Parts",
+        "6. Urgent Requests"
+      ]
+    },
+    {
+      "name": "supplier_terms.pdf",
+      "kind": "pdf",
+      "status": "ok",
+      "detail": "",
+      "pages": 2,
+      "rows": 0,
+      "columns": [],
+      "chars": 2069,
+      "sha256": "ede14fba4805dfd683c43cb366621a3717b5190ec7ea3b7b9238fc398363fe2d",
+      "headings": [
+        "Northwind Marine - Supplier Terms Summary",
+        "1. General",
+        "2. Baltic Marine Spares AS",
+        "3. Kestrel Engineering Supply Ltd",
+        "4. Orient Seaparts Pte Ltd",
+        "5. Hanse Pumps & Valves GmbH",
+        "6. Disputes"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "topic": "Find compatible spare parts by engine model",
+      "brief_quote": "finds compatible spare parts for Northwind Marine vessels by engine model",
+      "coverage": "supported",
+      "evidence": [
+        {
+          "doc": "catalogue.csv",
+          "chunk_id": "catalogue.csv#r48",
+          "quote": "part_no: NW-GSK-1491; description: Cylinder head gasket, 6EY22ALW; category: gaskets & seals; engine_maker: Yanmar; engine_model: 6EY22ALW; vessel: Northwind Kestrel; Northwind Tern; supplier: Baltic Marine Spares; unit_price_usd: 90.58; unit: piece; lead_time_days: 21; stock_qty: 3",
+          "verified": true
+        }
+      ],
+      "note": "Provides engine model and vessel linking to spare part"
+    },
+    {
+      "topic": "Provide price, stock and lead time",
+      "brief_quote": "tells them price, stock and lead time from the spares catalogue",
+      "coverage": "supported",
+      "evidence": [
+        {
+          "doc": "catalogue.csv",
+          "chunk_id": "catalogue.csv#r76",
+          "quote": "part_no: NW-BRG-1775; description: Main bearing shell, 6DE-23; category: bearings; engine_maker: Daihatsu; engine_model: 6DE-23; vessel: Northwind Petrel; supplier: Baltic Marine Spares; unit_price_usd: 1557.31; unit: piece; lead_time_days: 14; stock_qty: 24",
+          "verified": true
+        }
+      ],
+      "note": "Provides price, stock quantity and lead time"
+    },
+    {
+      "topic": "Explain supplier payment terms and minimum order rules",
+      "brief_quote": "explain each supplier's payment terms and minimum order rules",
+      "coverage": "partial",
+      "evidence": [
+        {
+          "doc": "delivery_moq_policy.pdf",
+          "chunk_id": "delivery_moq_policy.pdf#1",
+          "quote": "1.2 Baltic Marine Spares: minimum order value USD 300 per purchase order.",
+          "verified": true
+        }
+      ],
+      "note": "Provides a minimum order rule but lacks full payment terms for all suppliers"
+    },
+    {
+      "topic": "Calculate order totals including fees and charges",
+      "brief_quote": "work out order totals for a given quantity, including any small-order fee or delivery charge",
+      "coverage": "partial",
+      "evidence": [],
+      "note": "a calculation: inputs come from the documents, the calculator does the arithmetic"
+    },
+    {
+      "topic": "Report customs duty for importing into India",
+      "brief_quote": "tell them the customs duty they will pay when importing parts into India",
+      "coverage": "unsupported",
+      "evidence": [],
+      "note": "No excerpt provides customs duty information for importing parts into India"
+    },
+    {
+      "topic": "Quote part numbers",
+      "brief_quote": "Answers should be precise and quote part numbers",
+      "coverage": "supported",
+      "evidence": [
+        {
+          "doc": "catalogue.csv",
+          "chunk_id": "catalogue.csv#r72",
+          "quote": "part_no: NW-PST-1741; description: Cylinder liner, 6DE-23; category: pistons & liners; engine_maker: Daihatsu; engine_model: 6DE-23; vessel: Northwind Petrel; supplier: Hanse Pumps & Valves; unit_price_usd: 6910.66; unit: piece; lead_time_days: 14; stock_qty: 12",
+          "verified": true
+        }
+      ],
+      "note": "Provides the required part number for quoting"
+    },
+    {
+      "topic": "Do not place orders or negotiate",
+      "brief_quote": "It should not place orders or negotiate with suppliers",
+      "coverage": "unsupported",
+      "evidence": [],
+      "note": "No excerpt addresses prohibiting placing orders or negotiating with suppliers"
+    }
+  ],
+  "summary": {
+    "documents_ok": 3,
+    "documents_total": 3,
+    "supported": 3,
+    "partial": 2,
+    "unsupported": 2
+  },
+  "gaps": [
+    "Report customs duty for importing into India",
+    "Do not place orders or negotiate"
+  ]
+}

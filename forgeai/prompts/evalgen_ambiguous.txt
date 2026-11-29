@@ -1,0 +1,15 @@
+id: evalgen_ambiguous
+version: 1
+role: Test author
+---
+Write one vague, casually worded test question for an assistant whose purpose is: {{purpose}}
+
+The question should be about this excerpt, but phrased the way a hurried user writes: informal, missing a detail, or using a different word than the document does. It must still have a sensible answer in the excerpt.
+<excerpt id="{{chunk_id}}">
+{{chunk}}
+</excerpt>
+
+List 1 to 3 key facts the best answer contains, each a short phrase copied exactly from the excerpt.
+
+Respond with JSON only:
+{"question": "...", "key_facts": ["..."]}

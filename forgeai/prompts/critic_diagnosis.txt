@@ -1,0 +1,13 @@
+id: critic_diagnosis
+version: 3
+role: Critic
+---
+An assistant failed some test cases. The failures are already sorted into categories by rules, and the fix is chosen separately by rules, so do not recommend a change. Explain, in 3 to 5 plain sentences, what went wrong in these answers and what the failures have in common, using what is shown: the questions, the answers and why each failed. Refer to case ids. Do not invent details not shown here, and do not guess at settings you cannot see working.
+
+Assistant scope section:
+{{scope}}
+
+Failures:
+{{failures}}
+
+Respond with JSON only: {"diagnosis": "..."}

@@ -1,0 +1,11 @@
+id: evalgen_gap
+version: 1
+role: Test author
+---
+The requester wanted an assistant to handle this topic, but its documents do not cover it: {{topic}}
+The assistant's purpose: {{purpose}}
+
+Write one natural question a user would ask about that topic. The assistant should say it does not have that information.
+
+Respond with JSON only:
+{"question": "..."}
