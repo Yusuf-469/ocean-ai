@@ -13,6 +13,10 @@
   .bar button:hover { border-color: #eef4f4; }
   .bar button:focus-visible, .bar input:focus-visible { outline: 2px solid #2bff5e; outline-offset: 2px; }
   .bar input { flex: 1; accent-color: #2bff5e; }
+  .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; text-align: center; pointer-events: none; text-shadow: 0 0 6px #030405; }
+  .lbl span, .stage i { display: block; color: #8b9a9c; font-style: normal; }
+  .stage i { display: inline; margin-left: .8em; }
+  .passed span, i.passed { color: #79c7c7 !important; } .failed span, i.failed { color: #ff5470 !important; } .running span, i.running { color: #2bff5e !important; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -22,7 +26,7 @@
 </script>
 </head>
 <body>
-<div class="stage" aria-live="polite"><b id="num">1</b><span id="name"></span></div>
+<div class="stage" aria-live="polite"><b id="num">1</b><span id="name"></span><i id="state"></i></div>
 <div class="bar">
   <button id="prev" aria-label="Previous stage">&lsaquo;</button>
   <button id="play" aria-label="Pause">&#10074;&#10074;</button>
@@ -130,7 +134,17 @@ const stations = Array.from({ length: STATIONS }, (_, i) => {
   const t = tAt(i), at = CURVE.getPoint(t), tangent = CURVE.getTangent(t);
   return { at, tangent, n: side(tangent), yaw: Math.atan2(-tangent.z, tangent.x) };
 });
-const mats = stations.map(() => new THREE.MeshStandardMaterial({ color: TEAL, toneMapped: false }));
+// each station keeps its recorded state colour, and lights up as the boat passes
+const STATE_COLORS = { passed: TEAL, failed: FAIL, running: HEAT, pending: new THREE.Color("#404a4c") };
+const stateOf = (i) => DATA.stages[i]?.state ?? "pending";
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
+const bases = stations.map((_, i) => STATE_COLORS[stateOf(i)] ?? STATE_COLORS.pending);
+const mats = stations.map((_, i) => new THREE.MeshStandardMaterial({ color: bases[i], toneMapped: false }));
+const LABEL_REACH = 1.2; // stations further than this from the boat show only their number, so labels never pile up
+const labels = stations.map((_, i) => {
+  const el = document.createElement("div"); el.className = `lbl ${stateOf(i)}`; document.body.appendChild(el);
+  return { el, full: `${i + 1} ${DATA.stages[i]?.label ?? ""}<span>${cap(stateOf(i))}</span>`, short: `${i + 1}`, near: null };
+});
 stations.forEach((s, i) => {
   if (i === REPAIR) return; // the repair crane is that station's machine
   const g = new THREE.Group(); g.position.copy(s.at); g.rotation.y = s.yaw;
@@ -207,6 +221,7 @@ addEventListener("resize", resize); resize();
 
 // ---- controls: all of them only move `target` ----
 const $ = (id) => document.getElementById(id);
+const lblPos = new THREE.Vector3();
 const scrub = $("scrub"); scrub.max = String(TOTAL);
 const SPEED = TOTAL / 46; // one full voyage in about 46 seconds
 let target = 0, T = 0, playing = true, restarting = false;
@@ -233,7 +248,8 @@ renderer.setAnimationLoop(() => {
   if (document.activeElement !== scrub) scrub.value = String(T);
   const pose = poseAt(T);
   water.uniforms.time.value = t; cam.uniforms.time.value = t;
-  if (pose.stage !== L.stage) { L.stage = pose.stage; $("num").textContent = String(pose.stage + 1); $("name").textContent = DATA.stages[pose.stage].label; }
+  if (pose.stage !== L.stage) { L.stage = pose.stage; $("num").textContent = String(pose.stage + 1); $("name").textContent = DATA.stages[pose.stage].label;
+    const st = stateOf(pose.stage); $("state").className = st; $("state").textContent = cap(st); }
 
   if (pose.loop > 0 && pose.loop < 1) {
     const a = pose.loop * Math.PI * 2;
@@ -261,8 +277,8 @@ renderer.setAnimationLoop(() => {
 
   mats.forEach((m, i) => {
     const near = Math.max(0, 1 - Math.abs(pose.s - i) / 0.6), w = near * near * (3 - 2 * near);
-    m.color.copy(TEAL).lerp(HEAT, w); m.emissive.copy(HEAT); m.emissiveIntensity = w * 2.2;
-    if (i === REPAIR) { ringMat.color.copy(TEAL).lerp(HEAT, Math.max(w, pose.heat)); ringMat.emissiveIntensity = 0.15 + Math.max(w * 2.2, pose.heat * 2.6); }
+    m.color.copy(bases[i]).lerp(HEAT, w); m.emissive.copy(HEAT); m.emissiveIntensity = w * 2.2;
+    if (i === REPAIR) { ringMat.color.copy(bases[REPAIR]).lerp(HEAT, Math.max(w, pose.heat)); ringMat.emissiveIntensity = 0.15 + Math.max(w * 2.2, pose.heat * 2.6); }
   });
   const laid = Math.min(1, Math.max(0, pose.s - (QUALITY - 0.6)) / 0.9);
   tiles.forEach((m, i) => m.scale.setScalar(THREE.MathUtils.damp(m.scale.x, i < Math.round(laid * tiles.length) ? 1 : 0, 9, dt) || 0.0001));
@@ -276,6 +292,15 @@ renderer.setAnimationLoop(() => {
   if (!L.look) L.look = want.clone();
   L.look.lerp(want, 1 - Math.exp(-dt * 3));
   camera.lookAt(L.look);
+  const W = renderer.domElement.clientWidth, H = renderer.domElement.clientHeight;
+  labels.forEach((l, i) => {
+    const anchor = i === REPAIR ? lblPos.set(ringCenter.x, RAIL_Y + 0.35, ringCenter.z) : lblPos.copy(stations[i].at).setY(2.75);
+    anchor.project(camera);
+    const near = Math.abs(pose.s - i) <= LABEL_REACH;
+    if (near !== l.near) { l.near = near; l.el.innerHTML = near ? l.full : l.short; }
+    l.el.style.display = anchor.z < 1 ? "" : "none";
+    l.el.style.transform = `translate(-50%, -100%) translate(${((anchor.x + 1) / 2 * W).toFixed(1)}px, ${((1 - anchor.y) / 2 * H).toFixed(1)}px)`;
+  });
   composer.render();
 });
 </script>
