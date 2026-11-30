@@ -4,7 +4,6 @@ import { BlendFunction } from "postprocessing";
 import { memo, MutableRefObject, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { poseAt, QUALITY, REPAIR, STATIONS } from "../lib/voyage";
-import { hullGeometry } from "./ForgeLine";
 
 // The landing page scene: a boat travelling down a stream past the seven stations. It has no
 // state of its own. Every frame it reads the scroll-driven time from `time`, eases toward it once,
@@ -29,6 +28,19 @@ const POINTS = Array.from({ length: STATIONS + 2 }, (_, k) => {
 const CURVE = new THREE.CatmullRomCurve3(POINTS, false, "centripetal");
 const tAt = (s: number) => (s + 1) / (STATIONS + 1); // station s sits on control point s + 1
 const side = (tangent: THREE.Vector3) => new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+
+// the boat: a side profile with a raked bow, extruded to its beam
+function hullGeometry(): THREE.ExtrudeGeometry {
+  const side = new THREE.Shape();
+  side.moveTo(-1.05, 0.55);
+  side.lineTo(1.3, 0.55); // deck
+  side.lineTo(0.85, 0); // raked bow
+  side.lineTo(-0.85, 0); // keel
+  side.closePath();
+  const geometry = new THREE.ExtrudeGeometry(side, { depth: 0.8, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 });
+  geometry.translate(0, 0, -0.4);
+  return geometry;
+}
 
 interface Props {
   time: MutableRefObject<number>; // target timeline time, written by the page's scroll handler
