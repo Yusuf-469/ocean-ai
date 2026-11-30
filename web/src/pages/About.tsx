@@ -1,20 +1,23 @@
 import gsap from "gsap";
+import Lenis from "lenis";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, CircleDashed, Pause, Play, XCircle } from "lucide-react";
-import { lazy, ReactNode, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, XCircle } from "lucide-react";
+import { lazy, ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Magnetic } from "../components/Magnetic";
-import { api, CaseResult, CHAT_URL, Stage, STAGES, StageState } from "../lib/api";
+import { api, CaseResult, CHAT_URL } from "../lib/api";
 import { useAsync } from "../lib/useAsync";
 import { useForgeLine3D } from "../lib/useForgeLine3D";
+import { ANCHORS, ease, poseAt, TOTAL } from "../lib/voyage";
 
-const ForgeLine = lazy(() => import("../components/ForgeLine").then((m) => ({ default: m.ForgeLine })));
+const Voyage = lazy(() => import("../components/Voyage").then((m) => ({ default: m.Voyage })));
+const HEADER = 56; // the sticky site header the scene sits under
+const SCROLL_PER_UNIT = 0.6; // viewport heights of scrolling per unit of timeline
 
 // Every example on this page is read from the committed demo runs: HR for readiness and trials,
 // procurement for intake, tools and repair, because that is where each actually happened.
 const STORY = "hr";
 const REPAIRED = "procurement";
-const VIEW = { height: 6.2, distance: 10.5 };
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 interface Readiness { topics: { topic: string; coverage: "supported" | "partial" | "unsupported"; note: string }[] }
@@ -62,50 +65,80 @@ const CHECKS = [
 
 export function About() {
   const story = useAsync(loadStory, []);
-  const cinematic = useForgeLine3D(); // WebGL; otherwise the same page without the 3D line
+  const cinematic = useForgeLine3D(); // WebGL; otherwise the same scroll story without the 3D scene
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [build, setBuild] = useState(0);
-  const hero = useRef<HTMLDivElement>(null);
+  const time = useRef(0); // the one timeline position; only scrolling writes it
+  const track = useRef<HTMLElement>(null); // the tall section whose scroll is the timeline
+  const heroText = useRef<HTMLDivElement>(null);
+  const lenis = useRef<Lenis | null>(null);
+  const followScroll = useRef(!cinematic); // without the scene, the panel follows the scroll directly
+  followScroll.current = !cinematic;
 
   useLayoutEffect(() => {
-    // the slipway draws itself in from the grid while the title assembles
-    const intro = { value: 0 };
-    const tween = gsap.to(intro, { value: 1, duration: 1.8, ease: "power2.inOut", delay: 0.15, onUpdate: () => setBuild(intro.value) });
     const ctx = gsap.context(() => {
       gsap.from("[data-letter]", { yPercent: 115, rotateX: -75, opacity: 0, duration: 1, ease: "power4.out", stagger: 0.06, delay: 0.35 });
-    }, hero);
-    return () => { tween.kill(); ctx.revert(); };
+    }, heroText);
+    return () => ctx.revert();
   }, []);
 
-  // without the 3D line, the tour still steps through the stages on a timer
+  // scroll -> timeline. One Lenis and one frame loop for the page; both are torn down when it unmounts.
   useEffect(() => {
-    if (cinematic || !playing) return;
-    const timer = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), 4600);
-    return () => window.clearInterval(timer);
-  }, [cinematic, playing]);
+    window.scrollTo(0, 0); // arriving from another page always starts the story at the beginning
+    const smooth = new Lenis({ lerp: 0.1 }); // smooths the wheel; touch scrolling stays native
+    lenis.current = smooth;
+    let frame = 0;
+    let shownStage = -1;
+    const tick = (now: number) => {
+      smooth.raf(now);
+      const el = track.current;
+      if (el) {
+        const range = el.offsetHeight - (window.innerHeight - HEADER);
+        const progress = range > 0 ? Math.min(1, Math.max(0, (HEADER - el.getBoundingClientRect().top) / range)) : 0;
+        time.current = progress * TOTAL;
+        const hero = heroText.current;
+        if (hero) {
+          const shown = 1 - Math.min(1, time.current / 0.45);
+          hero.style.opacity = shown.toFixed(3);
+          hero.style.transform = `translate3d(0, ${((1 - shown) * -28).toFixed(1)}px, 0)`;
+          hero.style.visibility = shown < 0.01 ? "hidden" : "visible";
+        }
+        if (followScroll.current) {
+          const stage = poseAt(time.current).stage;
+          if (stage !== shownStage) { shownStage = stage; setStep(stage); }
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(frame); smooth.destroy(); lenis.current = null; };
+  }, []);
 
-  const pick = (i: number) => { setPlaying(false); setStep(i); };
-  const stages = useMemo(() => Object.fromEntries(STAGES.map((s, i) => [
-    s.id, (i === step ? "running" : "passed") as StageState,
-  ])) as Record<Stage, StageState>, [step]);
-  const trials = story.data?.trials ?? [];
-  const tiles = useMemo(() => (step >= 4 ? trials.map((r) => ({ key: r.case_id, passed: r.passed })) : []), [step, trials]);
+  // buttons move the same timeline by scrolling to it: scroll and buttons can never disagree
+  const goTo = useCallback((stage: number) => {
+    const el = track.current;
+    if (!el) return;
+    const target = Math.min(ANCHORS.length - 1, Math.max(0, stage));
+    const range = el.offsetHeight - (window.innerHeight - HEADER);
+    const top = el.getBoundingClientRect().top + window.scrollY - HEADER + (ANCHORS[target] / TOTAL) * range;
+    const distance = Math.abs(top - window.scrollY) / window.innerHeight;
+    if (lenis.current) lenis.current.scrollTo(top, { duration: Math.min(2.6, 1 + distance * 0.22), easing: ease });
+    else window.scrollTo({ top, behavior: "smooth" });
+  }, []);
 
+  const trials = useMemo(() => (story.data?.trials ?? []).map((r) => r.passed), [story.data]);
   return (
     <div>
-      <section ref={hero} className="relative lg:h-[calc(100vh-56px)] lg:min-h-[620px]">
-        {cinematic && (
-          <div className="relative h-[46vh] min-h-[280px] lg:absolute lg:inset-0 lg:h-auto">
-            <Suspense fallback={null}>
-              <ForgeLine stages={stages} focus={step} tiles={tiles} build={build} view={VIEW} ambient tour={playing}
-                onStation={setStep} onSelect={(s) => pick(STAGES.findIndex((x) => x.id === s))} labels={false} />
-            </Suspense>
-            <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-hull via-hull/40 to-transparent lg:block" />
-          </div>
-        )}
-        <div className="pointer-events-none relative z-10 flex flex-col gap-6 px-4 py-6 lg:absolute lg:inset-0 lg:justify-between lg:px-12 lg:py-10">
-          <div className="pointer-events-auto max-w-[520px]">
+      <section ref={track} className="relative" aria-label="How a forge run works"
+        style={{ height: `calc(${(TOTAL * SCROLL_PER_UNIT * 100 + 100).toFixed(1)}vh - ${HEADER}px)` }}>
+        <div className="sticky overflow-hidden" style={{ top: HEADER, height: `calc(100vh - ${HEADER}px)` }}>
+          {cinematic && (
+            <div className="absolute inset-0">
+              <Suspense fallback={null}><Voyage time={time} trials={trials} onStage={setStep} /></Suspense>
+            </div>
+          )}
+          <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-hull/90 via-hull/30 to-transparent lg:block" />
+
+          <div ref={heroText} className="absolute left-4 right-4 top-6 z-10 max-w-[520px] lg:left-12 lg:top-10">
             <h1 aria-label="ForgeAI" className="whitespace-nowrap font-display text-[clamp(48px,7vw,84px)] font-extrabold leading-[0.95] [perspective:600px]">
               {"ForgeAI".split("").map((ch, i) => (
                 <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom">
@@ -119,18 +152,21 @@ export function About() {
               <Link to="/new" className="inline-flex min-h-[44px] items-center rounded-chip border border-seam bg-hull/60 px-4 hover:border-paper">Start a forge run</Link>
               {CHAT_URL && <a href={CHAT_URL} className="inline-flex min-h-[44px] items-center rounded-chip border border-seam bg-hull/60 px-4 hover:border-paper">Live chat</a>}
             </div>
+            <p className="mt-6 text-[12px] uppercase tracking-[0.25em] text-paper-dim">Scroll to follow a run</p>
           </div>
-          <StepBar step={step} playing={playing} onPick={pick} onPlay={() => setPlaying((p) => !p)} />
-        </div>
-        <div className="relative z-10 px-4 pb-8 lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-12 lg:flex lg:w-[420px] lg:items-center lg:px-0 lg:pb-0">
-          <div className="lg:pointer-events-auto lg:w-full">
-            <AnimatePresence mode="wait">
-              <motion.div key={step} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.28, ease: EASE }}>
+
+          <div className="absolute inset-x-4 bottom-[76px] z-10 max-h-[40%] overflow-y-auto lg:inset-x-auto lg:bottom-auto lg:right-12 lg:top-1/2 lg:max-h-[70%] lg:w-[420px] lg:-translate-y-1/2">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.3, ease: EASE }}>
                 <Panel step={step} story={story.data} />
               </motion.div>
             </AnimatePresence>
             {story.error && <p role="alert" className="mt-3 text-oxide">Couldn't load the demo runs: {story.error}</p>}
+          </div>
+
+          <div className="absolute inset-x-4 bottom-4 z-10 lg:inset-x-12 lg:bottom-8">
+            <StepBar step={step} onPick={goTo} />
           </div>
         </div>
       </section>
@@ -158,19 +194,19 @@ export function About() {
   );
 }
 
-function StepBar({ step, playing, onPick, onPlay }: { step: number; playing: boolean; onPick: (i: number) => void; onPlay: () => void }) {
+function StepBar({ step, onPick }: { step: number; onPick: (i: number) => void }) {
+  const arrow = "flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-chip border border-seam bg-hull/80 hover:border-paper disabled:opacity-40 disabled:hover:border-seam";
   return (
-    <nav aria-label="Forge stages" className="pointer-events-auto flex items-stretch gap-2">
-      <button type="button" onClick={onPlay} aria-label={playing ? "Pause the tour" : "Play the tour"}
-        className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-chip border border-seam bg-hull/70 hover:border-paper">
-        {playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+    <nav aria-label="Forge stages" className="flex items-stretch gap-2">
+      <button type="button" onClick={() => onPick(step - 1)} disabled={step === 0} aria-label="Previous stage" className={arrow}>
+        <ChevronLeft size={18} aria-hidden />
       </button>
       <ol className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
         {STEPS.map((s, i) => (
           <li key={s.title} className="shrink-0 lg:flex-1">
             <button type="button" onClick={() => onPick(i)} aria-current={i === step ? "step" : undefined}
               className={`relative flex min-h-[44px] w-full items-center gap-2 overflow-hidden rounded-chip border px-3 text-left text-[13px] transition-colors duration-300 ${
-                i === step ? "border-heat/70 bg-hull/80 text-paper" : "border-seam bg-hull/60 text-paper-dim hover:text-paper"}`}>
+                i === step ? "border-heat/70 bg-hull/85 text-paper" : "border-seam bg-hull/70 text-paper-dim hover:text-paper"}`}>
               <span className={`font-display ${i === step ? "text-heat" : ""}`}>{i + 1}</span>
               <span className="whitespace-nowrap">{s.title}</span>
               {i === step && <motion.span layoutId="step-glow" aria-hidden transition={{ duration: 0.5, ease: EASE }}
@@ -179,6 +215,9 @@ function StepBar({ step, playing, onPick, onPlay }: { step: number; playing: boo
           </li>
         ))}
       </ol>
+      <button type="button" onClick={() => onPick(step + 1)} disabled={step === STEPS.length - 1} aria-label="Next stage" className={arrow}>
+        <ChevronRight size={18} aria-hidden />
+      </button>
     </nav>
   );
 }

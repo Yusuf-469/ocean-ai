@@ -56,7 +56,7 @@ function Conversation({ agent }: { agent: AgentCard }) {
   const [sheet, setSheet] = useState<Retrieved | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages.length, busy]);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length, busy]);
 
   async function send(event: FormEvent) {
     event.preventDefault();

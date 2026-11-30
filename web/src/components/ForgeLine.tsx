@@ -68,7 +68,7 @@ function Scene({ stages, focus, tiles = [], dock, onSelect, build = 1, view = DE
     heat: token("heat"), verified: token("verified"), oxide: token("oxide"), bulkhead: token("bulkhead"),
   }), []);
   const { invalidate } = useThree();
-  useEffect(() => invalidate(), [stages, focus, tiles, dock, build, view, invalidate]);
+  useEffect(() => { invalidate(); }, [stages, focus, tiles, dock, build, view, invalidate]);
 
   return (
     <>
@@ -176,7 +176,7 @@ function CaseTiles({ tiles, colors }: { tiles: { key: string; passed: boolean }[
   );
 }
 
-function hullGeometry(): THREE.ExtrudeGeometry {
+export function hullGeometry(): THREE.ExtrudeGeometry {
   const side = new THREE.Shape();
   side.moveTo(-1.05, 0.55);
   side.lineTo(1.3, 0.55); // deck
