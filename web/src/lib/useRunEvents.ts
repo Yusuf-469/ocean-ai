@@ -1,42 +1,89 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ForgeEvent, Stage, STAGES, STATIC, StageState } from "./api";
 
+// Milliseconds each kind of event holds the screen when a recorded run is replayed: long enough to
+// watch the boat reach a station, short enough that 40 graded tests tick by in a few seconds.
+const PACE: Record<string, number> = { "stage.started": 1100, "stage.completed": 450, "eval.case_result": 70, "iteration.completed": 1000, "run.completed": 600 };
+const BURST_MS = 3000; // a log that arrives and ends this fast was already finished: replay it instead of dumping it
+
+// The part of a recorded log worth replaying: the last attempt that graded tests, from its intake to
+// its run.completed. Earlier attempts are retries, later ones only re-render the report.
+export function replayWindow(all: ForgeEvent[]): [number, number] {
+  let lastCase = -1;
+  all.forEach((e, i) => { if (e.type === "eval.case_result") lastCase = i; });
+  if (lastCase < 0) return [0, all.length];
+  let start = 0;
+  for (let i = lastCase; i >= 0; i--) if (all[i].type === "stage.started" && all[i].stage === "intake") { start = i; break; }
+  const done = all.findIndex((e, i) => i > lastCase && e.type === "run.completed");
+  return [start, done < 0 ? all.length : done + 1];
+}
+
 // Replays a run's events.jsonl over SSE and keeps following it while the run is live.
-// A finished run and a live run that has finished produce identical state.
+// A run that had already finished is replayed at a watchable pace, ending in exactly the state the
+// full log gives, and `skip` jumps straight to that end.
 export function useRunEvents(runId: string) {
   const [events, setEvents] = useState<ForgeEvent[]>([]);
   const [connection, setConnection] = useState<"connecting" | "open" | "ended" | "lost">("connecting");
+  const [replaying, setReplaying] = useState(false);
+  const skip = useRef<() => void>(() => {});
 
   useEffect(() => {
     setEvents([]);
     setConnection("connecting");
-    if (STATIC) { // recorded run: read the whole log once, same end state as a finished SSE replay
-      let cancelled = false;
+    setReplaying(false);
+    let timer = 0;
+    let cancelled = false;
+    const replay = (all: ForgeEvent[]) => {
+      const [from, to] = replayWindow(all);
+      let i = from;
+      const finish = () => { window.clearTimeout(timer); setEvents(all); setReplaying(false); };
+      const step = () => {
+        if (cancelled) return;
+        if (i >= to) return finish();
+        const e = all[i++];
+        setEvents(all.slice(from, i));
+        timer = window.setTimeout(step, PACE[e.type] ?? 220);
+      };
+      skip.current = finish;
+      setReplaying(true);
+      step();
+    };
+
+    if (STATIC) { // recorded run: read the whole log once, then replay it
       fetch(`/data/runs/${runId}/events.jsonl`)
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${r.status}`))))
         .then((text) => {
           if (cancelled) return;
-          setEvents(text.split("\n").filter(Boolean).map((line) => JSON.parse(line)));
           setConnection("ended");
+          replay(text.split("\n").filter(Boolean).map((line) => JSON.parse(line)));
         })
         .catch(() => !cancelled && setConnection("lost"));
-      return () => { cancelled = true; };
+      return () => { cancelled = true; window.clearTimeout(timer); };
     }
     const source = new EventSource(`/api/runs/${runId}/events`);
     const buffer: ForgeEvent[] = [];
+    const received: ForgeEvent[] = [];
+    let held = true; // hold the opening burst until we know whether the run is still going
     let flush = 0;
+    const release = window.setTimeout(() => { held = false; setEvents([...received]); }, BURST_MS); // still going: live, follow it
     source.onopen = () => setConnection("open");
     source.onmessage = (message) => {
-      buffer.push(JSON.parse(message.data));
-      // batch bursts (a replay sends hundreds of lines at once) into one render
+      const e = JSON.parse(message.data);
+      received.push(e);
+      if (held) return;
+      buffer.push(e);
+      // batch bursts into one render
       if (!flush) flush = window.setTimeout(() => { setEvents((prev) => [...prev, ...buffer.splice(0)]); flush = 0; }, 60);
     };
-    source.addEventListener("end", () => { setConnection("ended"); source.close(); });
+    source.addEventListener("end", () => {
+      setConnection("ended"); source.close();
+      if (held) { held = false; window.clearTimeout(release); replay(received); } // finished before we arrived: replay it
+    });
     source.onerror = () => { setConnection((c) => (c === "ended" ? c : "lost")); source.close(); };
-    return () => { source.close(); window.clearTimeout(flush); };
+    return () => { cancelled = true; source.close(); window.clearTimeout(flush); window.clearTimeout(timer); window.clearTimeout(release); };
   }, [runId]);
 
-  return { events, connection, ...useMemo(() => derive(events), [events]) };
+  return { events, connection, replaying, skip: () => skip.current(), ...useMemo(() => derive(events), [events]) };
 }
 
 export function derive(events: ForgeEvent[]) {

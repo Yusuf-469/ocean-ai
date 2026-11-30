@@ -1,4 +1,4 @@
-import { BarChart3, FileCheck2 } from "lucide-react";
+import { BarChart3, FastForward, FileCheck2 } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Inspector } from "../components/Inspector";
@@ -30,9 +30,16 @@ export function Workspace() {
           <h1 className="w-fit max-w-full truncate font-display text-[28px] font-semibold leading-8" style={{ viewTransitionName: runTitle(id) }}>{run.data?.name ?? arrivedWith ?? id}</h1>
           <p className="truncate text-[13px] text-paper-dim">{run.data?.brief}</p>
         </div>
-        <ConnectionNote connection={live.connection} running={running} />
-        {live.completed && (
-          <div className="flex gap-2">
+        {live.replaying ? (
+          <p className="text-[13px] text-heat" aria-live="polite">Replaying the recorded run</p>
+        ) : <ConnectionNote connection={live.connection} running={running} />}
+        {(live.completed || live.replaying) && (
+          <div className="flex flex-wrap gap-2">
+            {live.replaying && (
+              <button type="button" onClick={live.skip} className="inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-seam px-3 text-[14px] hover:border-paper">
+                <FastForward size={16} aria-hidden /> Skip to result
+              </button>
+            )}
             <Link to={`/runs/${id}/quality`} className="inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-seam px-3 text-[14px] hover:border-paper"><BarChart3 size={16} aria-hidden /> Quality lab</Link>
             <Link to={`/runs/${id}/release`} className="inline-flex min-h-[44px] items-center gap-2 rounded-chip bg-paper px-3 text-[14px] font-medium text-hull"><FileCheck2 size={16} aria-hidden /> Release certificate</Link>
           </div>
