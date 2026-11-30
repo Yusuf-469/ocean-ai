@@ -1,5 +1,5 @@
 import { BarChart3, FastForward, FileCheck2 } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Inspector } from "../components/Inspector";
 import { LiveLog } from "../components/LiveLog";
@@ -9,9 +9,14 @@ import { useAsync } from "../lib/useAsync";
 import { runTitle } from "../lib/morph";
 import { useForgeLine3D } from "../lib/useForgeLine3D";
 import { useRunEvents } from "../lib/useRunEvents";
+import { ANCHORS, REPAIR, SEGMENTS, TOTAL } from "../lib/voyage";
 
 // three.js is only downloaded where the 3D line is actually shown
-const ForgeLine = lazy(() => import("../components/ForgeLine").then((m) => ({ default: m.ForgeLine })));
+const Voyage = lazy(() => import("../components/Voyage").then((m) => ({ default: m.Voyage })));
+const noop = () => {};
+const CRANE_FROM = SEGMENTS.find((s) => s.from === REPAIR && s.kind === "engage")!.start;
+const LOOP = SEGMENTS.find((s) => s.from === REPAIR && s.kind === "loop")!;
+const CRANE_RATE = 0.3; // timeline units per second while the repair loop runs: a slow, steady lift and circuit
 
 export function Workspace() {
   const { id = "" } = useParams();
@@ -21,6 +26,23 @@ export function Workspace() {
   const shown = selected ?? live.current ?? "intake"; // follow the active stage until someone picks one
   const running = Object.values(live.stages).includes("running") && !live.completed && !live.failure;
   const show3D = useForgeLine3D();
+  // the landing page's voyage, driven by the run instead of the scroll: the boat sails to the stage
+  // that is running, the crane lifts it while the repair loop runs, and it docks at the end
+  const voyage = useRef(0);
+  const at = STAGES.findIndex((s) => s.id === live.current);
+  useEffect(() => {
+    if (live.completed || at !== REPAIR) { voyage.current = live.completed ? TOTAL : at < 0 ? 0 : ANCHORS[at]; return; }
+    // repairing: lift the boat and carry it round the ring at a steady pace, holding at the end of the circuit
+    voyage.current = Math.max(voyage.current, CRANE_FROM);
+    let frame = 0, last = performance.now();
+    const tick = (now: number) => {
+      voyage.current = Math.min(LOOP.start + LOOP.len, voyage.current + ((now - last) / 1000) * CRANE_RATE);
+      last = now; frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [at, live.completed]);
+  const trials = useMemo(() => live.tiles.map((t) => !!t.passed), [live.tiles]);
   const arrivedWith = (useLocation().state as { name?: string } | null)?.name; // from the Yard row, so the morph lands on the name
 
   return (
@@ -58,13 +80,13 @@ export function Workspace() {
         </div>
         <div className="blueprint-grid spotlight flex min-h-[320px] flex-col" onPointerMove={spotlight} onPointerLeave={spotlight}>
           {show3D && (
-            <div className="h-[300px] shrink-0 border-b border-seam">
+            <div className="relative h-[300px] shrink-0 border-b border-seam">
               <Suspense fallback={null}>
-                <ForgeLine stages={live.stages} onSelect={setSelected}
-                  focus={Math.max(0, STAGES.findIndex((s) => s.id === live.current))}
-                  tiles={live.tiles.map((t) => ({ key: `${t.iteration}:${t.case_id}`, passed: !!t.passed }))}
-                  dock={live.stages.repair_loop === "running" && live.latestIteration > 0 ? `Iteration ${live.latestIteration}` : undefined} />
+<Voyage key={id} time={voyage} trials={trials} onStage={noop} compact />
               </Suspense>
+              {live.stages.repair_loop === "running" && live.latestIteration > 0 && (
+                <p className="absolute left-3 top-2 text-[12px] uppercase tracking-[0.2em] text-heat">Repair iteration {live.latestIteration}</p>
+              )}
             </div>
           )}
           <LiveLog events={live.events} live={running} />

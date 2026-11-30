@@ -34,13 +34,14 @@ interface Props {
   time: MutableRefObject<number>; // target timeline time, written by the page's scroll handler
   trials: boolean[]; // pass/fail of each graded test, for the quality lab tiles
   onStage: (stage: number) => void;
+  compact?: boolean; // a short strip (the run workspace): ride closer and keep the boat centred
 }
 
-export const Voyage = memo(function Voyage({ time, trials, onStage }: Props) {
+export const Voyage = memo(function Voyage({ time, trials, onStage, compact = false }: Props) {
   return (
     <div className="h-full w-full" aria-hidden>
       <Canvas dpr={[1, 1.5]} camera={{ position: [-10, 9, 14], fov: 42 }}>
-        <Scene time={time} trials={trials} onStage={onStage} />
+        <Scene time={time} trials={trials} onStage={onStage} compact={compact} />
         <EffectComposer>
           <Bloom luminanceThreshold={1} mipmapBlur intensity={0.85} radius={0.55} />
           <ChromaticAberration offset={FRINGE} radialModulation modulationOffset={0.35} />
@@ -53,7 +54,7 @@ export const Voyage = memo(function Voyage({ time, trials, onStage }: Props) {
   );
 });
 
-function Scene({ time, trials, onStage }: Props) {
+function Scene({ time, trials, onStage, compact = false }: Props) {
   const boat = useRef<THREE.Group>(null);
   const cradle = useRef<THREE.Group>(null);
   const cables = useRef<THREE.Group>(null);
@@ -161,12 +162,14 @@ function Scene({ time, trials, onStage }: Props) {
 
     // camera: rides alongside, pulls back and up for the crane, starts high and far for the title
     const arrival = 1 - Math.min(1, L.T / 0.5);
-    const lead = size.width >= 1024 ? 2.6 : 0.6; // desktop: frame the boat left of the side panel
+    const wide = size.width >= 1024 && !compact;
+    const lead = compact ? 0.6 : wide ? 2.6 : 0.6; // desktop landing: frame the boat left of the side panel
     const crane = pose.cradle;
-    tmp.eye.set(tmp.pos.x - 0.6 + arrival * -6, 6.2 + crane * 1.4 + arrival * 3.5, tmp.pos.z + 11 + crane * 1.8 + arrival * 4);
+    if (compact) tmp.eye.set(tmp.pos.x - 0.6 - arrival * 6, 4.4 + crane * 1.3 + arrival * 3.5, tmp.pos.z + 7.6 + crane * 1.5 + arrival * 4);
+    else tmp.eye.set(tmp.pos.x - 0.6 + arrival * -6, 6.2 + crane * 1.4 + arrival * 3.5, tmp.pos.z + 11 + crane * 1.8 + arrival * 4);
     camera.position.lerp(tmp.eye, 1 - Math.exp(-dt * 2.2));
     // phones: the panel covers the lower screen, so aim below the boat to lift it into the upper half
-    tmp.look.set(tmp.pos.x + lead, 0.5 + pose.lift * 0.8 - (size.width >= 1024 ? 0 : 1.8), tmp.pos.z);
+    tmp.look.set(tmp.pos.x + lead, 0.5 + pose.lift * 0.8 - (wide || compact ? 0 : 1.8), tmp.pos.z);
     if (tmp.lookAt.x > 1e8) tmp.lookAt.copy(tmp.look);
     tmp.lookAt.lerp(tmp.look, 1 - Math.exp(-dt * 3));
     camera.lookAt(tmp.lookAt);
