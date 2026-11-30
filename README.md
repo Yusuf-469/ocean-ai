@@ -1,7 +1,10 @@
 # ForgeAI
 
 ## Demo video
-[docs/demo.mp4](docs/demo.mp4) (3–8 min)
+- Latest: [docs/demo-latest.mp4](docs/demo-latest.mp4), what changed after the deadline (voyage landing page, step-by-step demo replay, Streamlit voyage).
+- As submitted: [docs/demo.mp4](docs/demo.mp4) (3–8 min), the walkthrough recorded for the deadline.
+
+State at the 8:00 AM deadline: tag `submission-2026-11-30`. Later commits are UI polish and optimisation, plus the hand-labelled judge audit; none of them change the demo runs' results.
 
 ## Run it on your own brief
 ```bash

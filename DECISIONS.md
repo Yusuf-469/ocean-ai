@@ -27,7 +27,7 @@ llama kept searching the parts table for supplier terms that were in the PDFs. I
 The repair loop tries one fix at a time and rolls it back unless dev improves. It stops when it has nothing useful left to try.
 
 ## 9. I didn't loosen the judge
-It looked strict in places, but changing the pass rule just to raise the score would be overfitting. I would only change it if hand labels showed it was wrong. The audit sheet is ready and not labelled yet.
+It looked strict in places, but changing the pass rule just to raise the score would be overfitting. I would only change it if hand labels showed it was wrong. The audit is now labelled: the judge agreed on 19 of 20, and its one miss was too strict, not too lenient. So the pass rule stays.
 
 ## 10. Hosting on free tiers
 Hugging Face Docker Spaces now need a paid plan, and the app needs about 600 MB, which is over Render's free 512 MB. So the interface is on Vercel using the recorded runs, and live chat is on Streamlit. Hosted chat uses gpt-oss-20b, not the graded model.
