@@ -195,8 +195,9 @@ tests/         offline tests with a scripted fake model
 - The repair menu is small. Two rewrites used up every patch for the remaining failure types in both runs; HR kept one
   (dev up, holdout down one), procurement kept none.
 - The judge model is not fully consistent with itself; the report states its agreement rate rather than hiding it.
-  A blind sample of its verdicts is ready for hand-labelling in `runs/judge_audit/audit_sheet.md`; the labels are
-  not filled in yet. Once they are, `python -m forgeai audit ... --score` measures how often the judge was right.
+  I hand-labelled a blind sample of 20 of its verdicts (`runs/judge_audit/audit_sheet.md`, scored with
+  `python -m forgeai audit runs/hr runs/procurement --score`): the judge agreed with me on 19/20 (95% interval
+  76–99%). The one miss was too strict, failing an HR answer that had both key facts; it was never too lenient.
 - An uncached run takes about 20 minutes and most of a day's free judge quota (126k of 200k tokens), so a fresh
   run on a new brief fits once a day on the free tier. Cached re-runs are instant.
 - The agent runs on local Ollama (`qwen3:8b`). A hosted copy has to use `AGENT_PROVIDER=groq` for chat, and can't afford new

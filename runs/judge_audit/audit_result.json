@@ -1,0 +1,23 @@
+{
+ "labelled": 20,
+ "unlabelled": [],
+ "agree": 19,
+ "agreement": 0.95,
+ "ci95": [
+  0.76,
+  0.99
+ ],
+ "judge_too_strict": 1,
+ "judge_too_lenient": 0,
+ "disagreements": [
+  {
+   "n": 10,
+   "run": "hr",
+   "case_id": "T-24",
+   "judge_passed": false,
+   "fact_recall": 0.5,
+   "unsupported": [],
+   "your_note": "both facts, both supported by 7.3-7.4"
+  }
+ ]
+}

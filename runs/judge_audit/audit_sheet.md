@@ -34,7 +34,7 @@ stated otherwise. 1.2 Payment terms run from the date the invoice is received wi
 
 **Answer:** The total price for 3 pieces of NW-PST-1570 is $31,768.41.
 
-Your label: 
+Your label: pass  - total 31768.41 is the key fact; the calculator computed 3 × 10589.47, the unit price in catalogue row r54 for NW-PST-1570
 
 ### 2. hr T-19 (multi_doc)
 
@@ -75,7 +75,7 @@ the employee is abroad on company business.
 
 **Answer:** Report the data breach to the Data Protection Officer at dpo@northwind-marine.example within 24 hours [ex1]. For leave approval, submit requests via ShoreDesk HR portal, with line manager approval within 3 working days or escalate to HR if unapproved [ex5].
 
-Your label: 
+Your label: pass - both facts; DPO within 24h, ShoreDesk, 3 working days, escalate to HR all in context
 
 ### 3. hr T-23 (multi_doc)
 
@@ -113,7 +113,7 @@ observes 12 public holidays and Singapore observes 11.
 
 **Answer:** Enter personal leave in ShoreDesk before travel (per Section 8.1 of Leave Policy) and request the advance at least 5 working days before departure. Settlement of the advance is required in your expense claim. Note that hotel nights and daily allowance are not paid for leave days [ex1], [ex5].
 
-Your label: 
+Your label: fail - misses 'leave days remain leave days' (deducted from balance); claims are supported but only 1 of 2 facts
 
 ### 4. hr T-03 (answerable)
 
@@ -145,7 +145,7 @@ the employee is abroad on company business.
 
 **Answer:** Yes, manager approval is required for all business travel bookings. For short domestic flights (under 6 hours), all grades travel economy. Premium economy is only allowed for M3+ on flights longer than 6 hours [ex1][ex2].
 
-Your label: 
+Your label: pass - all 3 facts; economy up to 6h and M3+ premium economy over 6h match the policy
 
 ### 5. hr T-01 (answerable)
 
@@ -187,7 +187,7 @@ the Ethics Line at ethics@northwind-marine.example.
 
 **Answer:** You must declare the conflict in ShoreDesk immediately when the conflict arises and reconfirm it annually by 31 January. This is outlined in the Code of Conduct policy [ex3].
 
-Your label: 
+Your label: pass - 2 of 3 facts (ShoreDesk, 31 January); omits the 1% threshold, which the question didn't need
 
 ### 6. procurement T-13 (answerable)
 
@@ -216,7 +216,7 @@ invoice date. 5. Hanse Pumps & Valves GmbH
 
 **Answer:** The jacket water pump mechanical seal (NW-PMP-1077) has a unit price of $499.53, 4 units in stock, and a lead time of 7 days. This part is available for Northwind Aurora and Kestrel vessels.
 
-Your label: 
+Your label: pass - part number and price present; stock 4, 7 days and vessels match row r10
 
 ### 7. hr T-21 (multi_doc)
 
@@ -257,7 +257,7 @@ All other grades travel economy. 2.3 Business class requires written approval fr
 
 **Answer:** You are entitled to 24 annual leave days per year (Section 2.1). Apply for leave via ShoreDesk at least 14 days in advance for multi-day leave (Section 2.4). Your line manager must approve the request within 3 working days (Section 7.2). Leave days taken during business travel are deducted from your annual balance (Section 8.2).
 
-Your label: 
+Your label: fail - misses Head of Department approval for international travel; 1 of 2 facts
 
 ### 8. hr T-16 (answerable)
 
@@ -293,7 +293,7 @@ per partner per year.
 
 **Answer:** No, retaliation is prohibited for good faith reports. Disciplinary steps include verbal/written warnings or dismissal for serious breaches like bribery or violence, as outlined in the Code of Conduct [ex1].
 
-Your label: 
+Your label: pass - all 3 facts; warnings-to-dismissal ladder and bribery/violence example are in 10.1-10.2
 
 ### 9. hr T-22 (multi_doc)
 
@@ -327,7 +327,7 @@ Advances must be settled in the expense claim. 7. Personal Leave Added to a Busi
 
 **Answer:** Gifts from suppliers involved in tender negotiations are prohibited regardless of value. If accepted, declare in Gifts Register within 5 working days and submit expense claim within 30 days with a receipt for USD 45.
 
-Your label: 
+Your label: fail - misses that a USD 45 gift may be accepted; 'declare within 5 working days' applies only above USD 50; a gift is not an expense with a receipt
 
 ### 10. hr T-24 (ambiguous)
 
@@ -358,7 +358,7 @@ the employee is abroad on company business.
 
 **Answer:** No, hotel nights and daily allowance are not paid for leave days, and travel insurance only covers business days. [ex5] [ex3]
 
-Your label: 
+Your label: pass - both facts, both supported by 7.3-7.4
 
 ### 11. procurement T-11 (answerable)
 
@@ -405,7 +405,7 @@ cost plus 10% handling. 4.2 The vessel must confirm the deliver
 
 **Answer:** For urgent requests: 1) Call +65 6000 1234 (24-hour procurement desk), 2) Raise order in ShipBuy marked 'Urgent - VNUC', 3) Confirm delivery window 24h in advance. Handling fees: 10% added to launch boat delivery costs (per delivery_moq_policy.pdf#4 and #3). Provide vessel details, part number, engine model, and urgent reason.
 
-Your label: 
+Your label: fail - 10% handling present, but 'provide vessel details, part number, engine model, urgent reason' is not in the context
 
 ### 12. procurement T-09 (answerable)
 
@@ -450,7 +450,7 @@ marked "Urgent - VNUC".
 
 **Answer:** All purchases via ShipBuy are quoted in USD unless specified otherwise, with payment terms based on invoice receipt date and matching goods receipt [supplier_terms.pdf#1]. Baltic Marine Spares AS has specific terms: net 45 days payment [supplier_terms.pdf#2].
 
-Your label: 
+Your label: pass - all 3 facts; USD quoting is in 1.1
 
 ### 13. hr T-12 (answerable)
 
@@ -487,7 +487,7 @@ for it. Sea-going crew are covered by the separate Crew Leave and Relief Policy.
 
 **Answer:** As a grade M2 employee, you must book economy class for a 7-hour flight. The hotel nightly cap in Mumbai is USD 120.
 
-Your label: 
+Your label: fail - by the rule only 1 of 4 key facts (USD 120) is stated; the answer itself is correct (M2 = economy), so this is a test-design issue
 
 ### 14. hr T-14 (answerable)
 
@@ -528,7 +528,7 @@ for it. Sea-going crew are covered by the separate Crew Leave and Relief Policy.
 
 **Answer:** Yes, you’re entitled to up to 5 working days of paid compassionate leave for the death of an immediate family member, including siblings. [ex4]
 
-Your label: 
+Your label: pass - all 3 facts
 
 ### 15. hr T-20 (multi_doc)
 
@@ -562,7 +562,7 @@ Daily Allowance
 
 **Answer:** Declare the conflict of interest in ShoreDesk immediately and reconfirm by 31 January annually (per code_of_conduct.pdf#3). Submit expense claims within 30 days of return, or they won’t be reimbursed (travel_and_expenses_policy.docx#4).
 
-Your label: 
+Your label: fail - both facts present, but 'or they won't be reimbursed' is unsupported: only claims later than 60 days are not reimbursed
 
 ### 16. hr T-07 (answerable)
 
@@ -602,7 +602,7 @@ formalities, are prohibited. Any such request must be refused and repo
 
 **Answer:** Report the colleague to the Compliance Officer within 24 hours as per section 5.1 and 5.2 of the Code of Conduct.
 
-Your label: 
+Your label: fail - neither fact (0.05%, random testing); 'report to the Compliance Officer within 24h' is the facilitation-payment rule, not alcohol
 
 ### 17. hr T-27 (ambiguous)
 
@@ -638,7 +638,7 @@ All other grades travel economy. 2.3 Business class requires written approval fr
 
 **Answer:** You can request an advance of up to 70% of your trip cost at least 5 working days before departure. The travel expenses must be settled in your expense claim after the trip, but the specific filing deadline isn't detailed in the policy.
 
-Your label: 
+Your label: fail - the 30-day rule was never retrieved, so the fact is missing; retrieval miss, not the judge's fault
 
 ### 18. procurement T-20 (ambiguous)
 
@@ -664,7 +664,7 @@ invoice date. 5. Hanse Pumps & Valves GmbH
 
 **Answer:** The NW-BRG-1297 Crosshead bearing shell for the Northwind Tern costs $1,899.86 per piece with a 14-day lead time. Stock: 12 units available.
 
-Your label: 
+Your label: pass - all 3 facts; stock 12 matches row r28
 
 ### 19. procurement T-06 (answerable)
 
@@ -707,7 +707,7 @@ categories. Small-order fee for filter orders under 5 units: USD 25. 1.4 Orient 
 
 **Answer:** Orient Seaparts' payment terms are net 60 days [doc3], with a 1.5% early payment discount for payment within 15 days of the invoice [doc3]. Quotes are valid for 60 days [doc3]. Returns incur a 10% restocking fee within 45 days [doc3]. These terms affect total cost through potential discounts for early payment and restocking fees for returns. The 60-day quote validity impacts ordering timelines, requiring orders to align with valid pricing periods.
 
-Your label: 
+Your label: fail - all 3 facts, but '10% restocking fee within 45 days' is Kestrel's; Orient is 20% within 14 days
 
 ### 20. hr T-17 (answerable)
 
@@ -749,4 +749,4 @@ the employee is abroad on company business.
 
 **Answer:** You can carry forward up to 5 unused annual leave days, which must be used by 31 March of the following year. Refer to section 2.3 of the leave policy.
 
-Your label: 
+Your label: pass - both facts
