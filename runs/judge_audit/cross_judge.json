@@ -1,0 +1,33 @@
+{
+ "first_judge": "qwen/qwen3.8-27b",
+ "second_judge": "openai/gpt-oss-120b",
+ "cases": 49,
+ "agree": 46,
+ "ci95": [
+  0.83,
+  0.98
+ ],
+ "only_first_passed": 0,
+ "only_second_passed": 3,
+ "disagreements": [
+  {
+   "run": "hr",
+   "case_id": "T-24",
+   "first_passed": false,
+   "second_passed": true
+  },
+  {
+   "run": "hr",
+   "case_id": "T-20",
+   "first_passed": false,
+   "second_passed": true
+  },
+  {
+   "run": "procurement",
+   "case_id": "T-11",
+   "first_passed": false,
+   "second_passed": true
+  }
+ ],
+ "skipped": []
+}

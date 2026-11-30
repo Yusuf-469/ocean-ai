@@ -110,3 +110,55 @@ def sample_command(run_dirs: list[Path], out_dir: Path, size: int) -> Path:
         for case in json.loads((d / "evalset.json").read_text(encoding="utf-8")):
             facts[f"{d.name}/{case['id']}"] = case["key_facts"]
     return write_sheet(draw_sample(run_dirs, size), out_dir, facts)
+
+
+# ---- second judge: does the qwen judge favour the qwen agent's answers? ------------------------
+
+CROSS = "cross_judge.json"
+
+
+def compare_judges(first: list[dict], second: list[dict]) -> dict:
+    """Same answers, two judges. 'Only first passed' is the self-preference direction when the
+    first judge shares the agent's model family."""
+    other = {(r["run"], r["case_id"]): judge_passed(r) for r in second}
+    pairs = [(r, judge_passed(r), other[(r["run"], r["case_id"])]) for r in first if (r["run"], r["case_id"]) in other]
+    agree = sum(a == b for _, a, b in pairs)
+    low, high = wilson(agree, len(pairs))
+    return {
+        "cases": len(pairs), "agree": agree, "ci95": [round(low, 2), round(high, 2)],
+        "only_first_passed": sum(a and not b for _, a, b in pairs),
+        "only_second_passed": sum(b and not a for _, a, b in pairs),
+        "disagreements": [{"run": r["run"], "case_id": r["case_id"], "first_passed": a, "second_passed": b}
+                          for r, a, b in pairs if a != b],
+    }
+
+
+def cross_judge(run_dirs: list[Path], out_dir: Path, settings) -> dict:
+    """Re-grade every judged answer with the factory model (gpt-oss, another family) and compare.
+    Uses the stored answers and context, so the agent is not re-run and the runs are not touched."""
+    from forgeai.core.run import RunContext
+    from forgeai.core.schemas import CaseResult, EvalCase
+    from forgeai.factory.judge import judge_case
+    from forgeai.factory.workshop import open_workshop
+
+    ctx = RunContext(out_dir / "cross_judge_log", echo=False)  # its own traces, away from the demo runs
+    ws = open_workshop(ctx, settings, embedder=object())  # grading needs no embedder
+    ws.judge = ws.factory
+    first, second, skipped = [], [], []
+    for run_dir in run_dirs:
+        cases = {c["id"]: EvalCase.model_validate(c)
+                 for c in json.loads((run_dir / "evalset.json").read_text(encoding="utf-8"))}
+        for r in judged_cases(run_dir):
+            stored = CaseResult.model_validate({k: v for k, v in r.items() if k != "run"})
+            turn = {"answer": stored.answer, "retrieved": stored.retrieved, "tool_calls": stored.tool_calls,
+                    "flags": stored.flags, "contract_valid": stored.checks.get("contract_valid", True)}
+            again = judge_case(ws, cases[r["case_id"]], turn).model_dump()
+            if not again.get("judge") or again["judge"].get("error"):
+                skipped.append(f"{run_dir.name}/{r['case_id']}")
+                continue
+            first.append(r)
+            second.append({**again, "run": run_dir.name})
+    result = {"first_judge": settings.judge_model, "second_judge": ws.factory.model,
+              **compare_judges(first, second), "skipped": skipped}
+    (out_dir / CROSS).write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return result

@@ -1,7 +1,7 @@
 # ForgeAI
 
 ## Demo video
-- Latest: [docs/demo-latest.mp4](docs/demo-latest.mp4) (2:34), what changed after the deadline (voyage landing page, step-by-step demo replay, Streamlit voyage).
+- Latest: [docs/demo-latest.mp4](docs/demo-latest.mp4) (3:26), a full walkthrough of the current version: the voyage landing page, the step-by-step demo replay, the quality lab, both certificates and live chat.
 - As submitted: [docs/demo.mp4](docs/demo.mp4) (4:01), the walkthrough recorded for the deadline.
 
 State at the 8:00 AM deadline: tag `submission-2026-11-30`. Later commits are UI polish and optimisation, plus the hand-labelled judge audit; none of them change the demo runs' results.
@@ -73,7 +73,9 @@ needed 589k agent tokens (the agent answers ~36 tests per pass, over a baseline 
 judge tokens and a few thousand factory tokens. No single free model can carry that, so the work is split by role:
 the agent runs locally with no daily cap, and the factory and the judge each have their own Groq quota. The judge and
 the agent are both Qwen models (a 27B judge, an 8B agent), so the judge may favour answers like its own; each report
-says so, and the consistency checks below are the guard. The first runs used `llama3.1:8b`, a different family, but
+says so, and the consistency checks below are the guard. A second judge from another family (`gpt-oss-120b`)
+re-graded the same 49 answers and agreed on 46 (95% interval 83–98%). In all 3 disagreements the Qwen judge was the
+stricter one, so there is no sign it favours the Qwen agent (`runs/judge_audit/cross_judge.json`). The first runs used `llama3.1:8b`, a different family, but
 it misused tools and misread the documents (see Demo runs).
 
 `AGENT_PROVIDER=groq` runs the agent on `AGENT_MODEL` (`openai/gpt-oss-20b` by default) instead, which fits a few
@@ -201,6 +203,8 @@ tests/         offline tests with a scripted fake model
   I hand-labelled a blind sample of 20 of its verdicts (`runs/judge_audit/audit_sheet.md`, scored with
   `python -m forgeai audit runs/hr runs/procurement --score`): the judge agreed with me on 19/20 (95% interval
   76–99%). The one miss was too strict, failing an HR answer that had both key facts; it was never too lenient.
+  `--cross-judge` re-grades the stored answers with `gpt-oss-120b`: 46/49 agree, and the 3 differences are all the
+  Qwen judge failing what gpt-oss passed, including that same HR answer.
 - An uncached run takes about 20 minutes and most of a day's free judge quota (126k of 200k tokens), so a fresh
   run on a new brief fits once a day on the free tier. Cached re-runs are instant.
 - The agent runs on local Ollama (`qwen3:8b`). A hosted copy has to use `AGENT_PROVIDER=groq` for chat, and can't afford new

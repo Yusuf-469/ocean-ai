@@ -33,3 +33,17 @@ def test_score_splits_disagreements_by_direction_and_skips_blank_labels(tmp_path
     assert result["unlabelled"] == [3]  # a blank label must not borrow the next case's label
     assert (result["agree"], result["judge_too_strict"], result["judge_too_lenient"]) == (1, 1, 1)
     assert [d["your_note"] for d in result["disagreements"]] == ["the terms say net 45", "invents a fee"]
+
+
+def test_compare_judges_counts_which_judge_is_more_lenient():
+    def case(cid, recall, unsupported=0):
+        return {"run": "hr", "case_id": cid, "checks": {"fact_recall": recall, "unsupported_claims": unsupported}}
+
+    first = [case("T-01", 1.0), case("T-02", 1.0), case("T-03", 0.2), case("T-04", 1.0)]
+    second = [case("T-01", 1.0), case("T-02", 1.0, unsupported=1), case("T-03", 0.2), case("T-04", 0.4)]
+
+    result = judge_audit.compare_judges(first, second)
+
+    assert (result["cases"], result["agree"]) == (4, 2)
+    assert (result["only_first_passed"], result["only_second_passed"]) == (2, 0)
+    assert [d["case_id"] for d in result["disagreements"]] == ["T-02", "T-04"]

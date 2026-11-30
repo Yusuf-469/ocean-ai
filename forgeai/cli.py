@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     audit.add_argument("--out", type=Path, default=Path("runs/judge_audit"))
     audit.add_argument("--size", type=int, default=20)
     audit.add_argument("--score", action="store_true", help="compare your labels with the judge")
+    audit.add_argument("--cross-judge", action="store_true",
+                       help="re-grade the stored answers with the factory model (another family) and compare judges")
 
     args = parser.parse_args(argv)
     if args.command == "run":
@@ -81,6 +83,13 @@ def _run(args) -> int:
 def _audit(args) -> int:
     from forgeai.factory import judge_audit
 
+    if args.cross_judge:
+        r = judge_audit.cross_judge(args.runs, args.out, load_settings())
+        print(f"{r['first_judge']} and {r['second_judge']} agree on {r['agree']}/{r['cases']} answers "
+              f"(95% interval {r['ci95'][0]:.0%}-{r['ci95'][1]:.0%}); only {r['first_judge']} passed "
+              f"{r['only_first_passed']}, only {r['second_judge']} passed {r['only_second_passed']}. "
+              f"Skipped (judge error): {len(r['skipped'])}.")
+        return 0
     if not args.score:
         sheet = judge_audit.sample_command(args.runs, args.out, args.size)
         print(f"Label every case in {sheet}, then run: python -m forgeai audit {' '.join(map(str, args.runs))} "
