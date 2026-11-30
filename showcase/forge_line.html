@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <style>
   html, body { margin: 0; height: 100%; background: #030405; overflow: hidden; font: 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: #eef4f4; }
-  canvas { display: block; }
-  .lbl { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; text-align: center; pointer-events: none; text-shadow: 0 0 6px #030405; }
-  .lbl span { display: block; color: #8b9a9c; }
-  .lbl.passed span { color: #79c7c7; } .lbl.failed span { color: #ff5470; } .lbl.live span { color: #2bff5e; }
+  canvas { display: block; transition: opacity .4s ease; }
+  canvas.fade { opacity: 0; }
+  .stage { position: absolute; left: 14px; top: 10px; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 0 6px #030405; }
+  .stage b { color: #2bff5e; font-weight: 600; margin-right: .6em; }
+  .bar { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; gap: 6px; align-items: center; }
+  .bar button { min-width: 34px; height: 30px; border: 1px solid #404a4c; background: rgba(3, 4, 5, .8); color: #eef4f4; border-radius: 2px; cursor: pointer; font: inherit; }
+  .bar button:hover { border-color: #eef4f4; }
+  .bar button:focus-visible, .bar input:focus-visible { outline: 2px solid #2bff5e; outline-offset: 2px; }
+  .bar input { flex: 1; accent-color: #2bff5e; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -17,9 +22,17 @@
 </script>
 </head>
 <body>
+<div class="stage" aria-live="polite"><b id="num">1</b><span id="name"></span></div>
+<div class="bar">
+  <button id="prev" aria-label="Previous stage">&lsaquo;</button>
+  <button id="play" aria-label="Pause">&#10074;&#10074;</button>
+  <button id="next" aria-label="Next stage">&rsaquo;</button>
+  <input id="scrub" type="range" min="0" step="0.001" aria-label="Position in the run">
+</div>
 <script type="module">
-// Replays a recorded run as the forge line: the hull sails station to station, each station lights up
-// as it arrives, and the quality lab lays one tile per graded test in its real pass/fail colour.
+// The run as a voyage: a boat floats down a stream past the seven stages, and the repair crane lifts
+// it round a ring and sets it back. One timeline drives it all; play, the slider and the arrow
+// buttons only ever move that timeline, so they can't disagree.
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -28,73 +41,160 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const DATA = __DATA__;
-const COLORS = { passed: 0x79c7c7, failed: 0xff5470, pending: 0x404a4c, running: 0x2bff5e };
-const SPACING = 3.2, N = DATA.stages.length, LAP = 16; // seconds for one pass down the line
-const LABEL_REACH = 2.2; // stations further than this from the hull show only their number, so far labels can't pile up
-const x = (i) => (i - (N - 1) / 2) * SPACING;
+
+// ---- the timeline: a copy of web/src/lib/voyage.ts (this page has no build step) ----
+// shortcut: duplicated logic, keep the two in step; bundle voyage.ts here if it starts to change often
+const STATIONS = 7, REPAIR = 5, QUALITY = 4;
+const ease = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
+const SEGMENTS = (() => {
+  const out = [];
+  for (let i = 0; i < STATIONS; i++) {
+    if (i === REPAIR) out.push(["engage", 0.35, i, i], ["lift", 0.55, i, i], ["loop", 1.3, i, i], ["lower", 0.55, i, i], ["release", 0.35, i, i]);
+    else out.push(["dwell", i === STATIONS - 1 ? 0.8 : 0.5, i, i]);
+    if (i < STATIONS - 1) out.push(["travel", i + 1 === REPAIR ? 1.0 : 0.85, i, i + 1]);
+  }
+  let start = 0;
+  return out.map(([kind, len, from, to]) => { const s = { kind, len, from, to, start }; start += len; return s; });
+})();
+const TOTAL = SEGMENTS.reduce((a, s) => a + s.len, 0);
+function poseAt(T) {
+  const t = Math.min(TOTAL, Math.max(0, T));
+  const seg = SEGMENTS.find((s) => t <= s.start + s.len) || SEGMENTS[SEGMENTS.length - 1];
+  const k = ease((t - seg.start) / seg.len);
+  const p = { s: seg.from, lift: 0, loop: 0, cradle: 0, heat: 0, stage: seg.from };
+  if (seg.kind === "travel") { p.s = seg.from + (seg.to - seg.from) * k; p.stage = (t - seg.start) / seg.len < 0.5 ? seg.from : seg.to; }
+  if (seg.kind === "engage") p.cradle = k;
+  if (seg.kind === "lift") { p.cradle = 1; p.lift = k; }
+  if (seg.kind === "loop") { p.cradle = 1; p.lift = 1; p.loop = k; p.heat = Math.sin(Math.PI * Math.min(1, (t - seg.start) / seg.len)); }
+  if (seg.kind === "lower") { p.cradle = 1; p.lift = 1 - k; }
+  if (seg.kind === "release") p.cradle = 1 - k;
+  return p;
+}
+const ANCHORS = Array.from({ length: STATIONS }, (_, i) => {
+  const s = SEGMENTS.find((x) => x.from === i && (x.kind === "dwell" || (i === REPAIR && x.kind === "loop")));
+  return s.start + s.len / 2;
+});
+
+// ---- the scene ----
+const TEAL = new THREE.Color("#79c7c7"), HEAT = new THREE.Color("#2bff5e"), FAIL = new THREE.Color("#ff5470"), PAPER = new THREE.Color("#eef4f4");
+const HALF = 1.35, RAIL_Y = 2.6, RING = 1.15, LIFT = 1.35;
+const CURVE = new THREE.CatmullRomCurve3(Array.from({ length: STATIONS + 2 }, (_, k) => new THREE.Vector3((k - 4) * 3.4, 0, Math.sin((k - 1) * 1.1) * 0.9)), false, "centripetal");
+const tAt = (s) => (s + 1) / (STATIONS + 1);
+const side = (tg) => new THREE.Vector3(-tg.z, 0, tg.x).normalize();
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-document.body.appendChild(renderer.domElement);
+document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x030405);
-scene.fog = new THREE.Fog(0x030405, 10, 26);
+scene.fog = new THREE.Fog(0x030405, 11, 30);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const key = new THREE.DirectionalLight(0xe6f4f4, 1.2); key.position.set(4, 8, 6); scene.add(key);
+camera.position.set(-10, 9, 14);
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const key = new THREE.DirectionalLight(0xe6f4f4, 1.15); key.position.set(4, 8, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0x79c7c7, 1.1); rim.position.set(-6, 5, -8); scene.add(rim);
-const grid = new THREE.GridHelper(60, 60, 0x79c7c7, 0x79c7c7); grid.position.y = -0.01; scene.add(grid);
-const slab = new THREE.Mesh(new THREE.BoxGeometry(SPACING * N, 0.1, 2.6), new THREE.MeshStandardMaterial({ color: 0x0b0e0f }));
-slab.position.y = 0.05; scene.add(slab);
+const grid = new THREE.GridHelper(80, 80, 0x79c7c7, 0x1e3a3c); grid.position.y = -0.02; scene.add(grid);
 
-const stations = DATA.stages.map((s, i) => {
-  const mat = new THREE.MeshStandardMaterial({ color: COLORS[s.state] ?? COLORS.pending, emissive: 0x2bff5e, emissiveIntensity: 0 });
-  const g = new THREE.Group(); g.position.x = x(i);
-  for (const z of [-1.15, 1.15]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 0.16), mat); post.position.set(0, 1.1, z); g.add(post); }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 2.6), mat); beam.position.y = 2.25; g.add(beam);
+// the stream: a ribbon along the curve whose streaks drift downstream
+const water = new THREE.ShaderMaterial({
+  transparent: true, side: THREE.DoubleSide, uniforms: { time: { value: 0 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: `uniform float time; varying vec2 vUv;
+    float hash(float n){ return fract(sin(n * 91.7) * 43758.5453); }
+    void main(){
+      float flow = fract(vUv.x * 0.45 - time * 0.32 + hash(floor(vUv.y * 7.0)));
+      float streak = smoothstep(0.0, 0.05, flow) * smoothstep(0.22, 0.05, flow);
+      float bank = smoothstep(0.36, 0.5, abs(vUv.y - 0.5));
+      float ripple = 0.5 + 0.5 * sin(vUv.x * 2.6 - time * 1.6 + vUv.y * 9.0);
+      vec3 c = vec3(0.015, 0.05, 0.06) + vec3(0.47, 0.78, 0.78) * (streak * 0.22 * (0.55 + 0.45 * ripple) + bank * 0.28 + ripple * 0.025);
+      gl_FragColor = vec4(c, 0.9);
+    }`,
+});
+{
+  const pos = [], uv = [], idx = [], n = 240;
+  let run = 0, last = CURVE.getPoint(0);
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, p = CURVE.getPoint(t), s = side(CURVE.getTangent(t));
+    run += p.distanceTo(last); last = p;
+    for (const sign of [-1, 1]) { pos.push(p.x + s.x * HALF * sign, 0, p.z + s.z * HALF * sign); uv.push(run, sign < 0 ? 0 : 1); }
+    if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  scene.add(new THREE.Mesh(g, water));
+}
+
+const stations = Array.from({ length: STATIONS }, (_, i) => {
+  const t = tAt(i), at = CURVE.getPoint(t), tangent = CURVE.getTangent(t);
+  return { at, tangent, n: side(tangent), yaw: Math.atan2(-tangent.z, tangent.x) };
+});
+const mats = stations.map(() => new THREE.MeshStandardMaterial({ color: TEAL, toneMapped: false }));
+stations.forEach((s, i) => {
+  if (i === REPAIR) return; // the repair crane is that station's machine
+  const g = new THREE.Group(); g.position.copy(s.at); g.rotation.y = s.yaw;
+  for (const z of [-HALF - 0.1, HALF + 0.1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.2, 0.16), mats[i]); m.position.set(0, 1.1, z); g.add(m); }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, HALF * 2 + 0.4), mats[i]); beam.position.y = 2.25; g.add(beam);
   scene.add(g);
-  const lbl = document.createElement("div"); lbl.className = `lbl ${s.state}`;
-  const full = `${i + 1} ${s.label}<span>${s.state[0].toUpperCase() + s.state.slice(1)}</span>`;
-  document.body.appendChild(lbl);
-  return { mat, lbl, full, near: null, base: new THREE.Color(COLORS[s.state] ?? COLORS.pending), state: s.state };
 });
 
-const quality = DATA.stages.findIndex((s) => s.id === "quality_lab");
+// the repair crane: a ring rail on three legs, a cradle on two cables, and a torch
+const rp = stations[REPAIR];
+const ringCenter = rp.at.clone().addScaledVector(rp.n, RING);
+const ringMat = new THREE.MeshStandardMaterial({ color: TEAL, emissive: HEAT, emissiveIntensity: 0.15, toneMapped: false });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(RING, 0.05, 10, 72), ringMat);
+ring.rotation.x = Math.PI / 2; ring.position.set(ringCenter.x, RAIL_Y, ringCenter.z); scene.add(ring);
+for (let k = 0; k < 3; k++) {
+  const a = (k / 3) * Math.PI * 2 + Math.PI / 6;
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, RAIL_Y, 0.1), new THREE.MeshStandardMaterial({ color: 0x404a4c }));
+  leg.position.set(ringCenter.x + Math.cos(a) * (RING + 0.35), RAIL_Y / 2, ringCenter.z + Math.sin(a) * (RING + 0.35)); scene.add(leg);
+}
+const cradle = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 1.0), new THREE.MeshStandardMaterial({ color: 0x8b9a9c, metalness: 0.4, roughness: 0.5 }));
+scene.add(cradle);
+const cables = new THREE.Group();
+for (const x of [-0.8, 0.8]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1, 0.03), new THREE.MeshStandardMaterial({ color: 0xb8c6c8 })); c.position.x = x; cables.add(c); }
+scene.add(cables);
+const torch = new THREE.PointLight(0x2bff5e, 0, 4); scene.add(torch);
+
+// the boat
+const boat = new THREE.Group();
+{
+  const shape = new THREE.Shape(); shape.moveTo(-1.05, 0.55); shape.lineTo(1.3, 0.55); shape.lineTo(0.85, 0); shape.lineTo(-0.85, 0); shape.closePath();
+  const hullMat = new THREE.MeshStandardMaterial({ color: PAPER, metalness: 0.3, roughness: 0.55 });
+  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.8, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }), hullMat);
+  hull.position.z = -0.4; boat.add(hull);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), hullMat); cabin.position.set(-0.35, 0.8, 0); boat.add(cabin);
+}
+scene.add(boat);
+
+// quality lab tiles on the bank, one per graded test
+const q = stations[QUALITY];
+const tileGroup = new THREE.Group(); tileGroup.position.copy(q.at).addScaledVector(q.n, HALF + 0.6); tileGroup.rotation.y = q.yaw; scene.add(tileGroup);
 const tiles = DATA.tiles.map((passed, i) => {
-  const t = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.15), new THREE.MeshStandardMaterial({ color: passed ? COLORS.passed : COLORS.failed }));
-  t.position.set(x(quality) - 1.1 + (i % 12) * 0.2, 0.14, 1.65 + Math.floor(i / 12) * 0.2);
-  t.scale.setScalar(0); scene.add(t); return t;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.15), new THREE.MeshStandardMaterial({ color: passed ? TEAL : FAIL }));
+  m.position.set((i % 12) * 0.2 - 1.1, 0.05, Math.floor(i / 12) * 0.2); m.scale.setScalar(0.0001); tileGroup.add(m); return m;
 });
 
-const hull = new THREE.Group();
-const side = new THREE.Shape(); side.moveTo(-1.05, 0.55); side.lineTo(1.3, 0.55); side.lineTo(0.85, 0); side.lineTo(-0.85, 0); side.closePath();
-const hullMat = new THREE.MeshStandardMaterial({ color: 0xeef4f4, metalness: 0.3, roughness: 0.55 });
-const body = new THREE.Mesh(new THREE.ExtrudeGeometry(side, { depth: 0.8, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }), hullMat);
-body.position.z = -0.4; hull.add(body);
-const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), hullMat); cabin.position.set(-0.35, 0.8, 0); hull.add(cabin);
-scene.add(hull);
-
-// the portfolio's camcorder pass: colour fringing toward the edges, scanlines, tape grain, dark glass corners
-const Camcorder = {
+// the portfolio's camcorder pass
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.35, 0.9); composer.addPass(bloom);
+const cam = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, time: { value: 0 }, height: { value: 400 } },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
   fragmentShader: `uniform sampler2D tDiffuse; uniform float time; uniform float height; varying vec2 vUv;
     float rand(vec2 co){ return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
-      vec2 d = vUv - 0.5; float r = dot(d, d);
-      vec2 off = d * 0.012 * r * 4.0;
+      vec2 d = vUv - 0.5; float r = dot(d, d); vec2 off = d * 0.012 * r * 4.0;
       vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
       c *= 0.88 + 0.12 * sin(vUv.y * height * 3.14159);
       c += (rand(vUv * height + time) - 0.5) * 0.025;
       c *= smoothstep(0.85, 0.2, r * 1.6);
       gl_FragColor = vec4(c, 1.0);
     }`,
-};
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.35, 0.9);
-composer.addPass(bloom);
-const cam = new ShaderPass(Camcorder); composer.addPass(cam);
+});
+composer.addPass(cam);
 composer.addPass(new OutputPass());
 
 function resize() {
@@ -105,30 +205,77 @@ function resize() {
 }
 addEventListener("resize", resize); resize();
 
-const clock = new THREE.Clock(), eye = new THREE.Vector3(), at = new THREE.Vector3(), p = new THREE.Vector3();
+// ---- controls: all of them only move `target` ----
+const $ = (id) => document.getElementById(id);
+const scrub = $("scrub"); scrub.max = String(TOTAL);
+const SPEED = TOTAL / 46; // one full voyage in about 46 seconds
+let target = 0, T = 0, playing = true, restarting = false;
+const setPlaying = (on) => { playing = on; $("play").innerHTML = on ? "&#10074;&#10074;" : "&#9654;"; $("play").setAttribute("aria-label", on ? "Pause" : "Play"); };
+$("play").onclick = () => setPlaying(!playing);
+scrub.oninput = () => { setPlaying(false); target = Number(scrub.value); };
+const stageNow = () => poseAt(T).stage;
+$("prev").onclick = () => { setPlaying(false); target = ANCHORS[Math.max(0, stageNow() - 1)]; };
+$("next").onclick = () => { setPlaying(false); target = ANCHORS[Math.min(STATIONS - 1, stageNow() + 1)]; };
+
+const clock = new THREE.Clock();
+const L = { yaw: 0, stage: -1, look: null };
+const pos = new THREE.Vector3(), dir = new THREE.Vector3(), eye = new THREE.Vector3(), look = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-  const pos = ((t % LAP) / LAP) * (N - 1 + 0.6) - 0.3; // a little dwell off each end
-  const here = Math.round(Math.max(0, Math.min(N - 1, pos)));
-  hull.position.set(x(Math.max(0, Math.min(N - 1, pos))), 0.12 + Math.sin(t * 1.1) * 0.05, 0);
-  hull.rotation.z = Math.sin(t * 0.8) * 0.015;
-  stations.forEach((s, i) => {
-    const live = i === here;
-    s.mat.color.copy(live ? new THREE.Color(COLORS.running) : s.base);
-    s.mat.emissiveIntensity = live ? 2.4 : 0; s.mat.toneMapped = !live;
-    s.lbl.classList.toggle("live", live);
-    p.set(x(i), 2.85, 0).project(camera);
-    s.lbl.style.left = `${(p.x * 0.5 + 0.5) * innerWidth}px`; s.lbl.style.top = `${(-p.y * 0.5 + 0.5) * innerHeight}px`;
-    s.lbl.style.display = p.z < 1 ? "" : "none";
-    const near = Math.abs(i - pos) <= LABEL_REACH;
-    if (near !== s.near) { s.near = near; s.lbl.innerHTML = near ? s.full : String(i + 1); }
-    s.lbl.style.fontSize = `${Math.max(9, Math.min(13, 13 * 10 / camera.position.distanceTo(new THREE.Vector3(x(i), 2.85, 0))))}px`;
+  if (playing && !restarting) {
+    target = Math.min(TOTAL, target + dt * SPEED);
+    if (target >= TOTAL && T > TOTAL - 0.02) { // the end: fade out, restart from the top, fade in
+      restarting = true; renderer.domElement.classList.add("fade");
+      setTimeout(() => { target = T = 0; L.look = null; L.snap = true; renderer.domElement.classList.remove("fade"); restarting = false; }, 450);
+    }
+  }
+  T = THREE.MathUtils.damp(T, target, 4, dt); // eases toward the target, never overshoots
+  if (document.activeElement !== scrub) scrub.value = String(T);
+  const pose = poseAt(T);
+  water.uniforms.time.value = t; cam.uniforms.time.value = t;
+  if (pose.stage !== L.stage) { L.stage = pose.stage; $("num").textContent = String(pose.stage + 1); $("name").textContent = DATA.stages[pose.stage].label; }
+
+  if (pose.loop > 0 && pose.loop < 1) {
+    const a = pose.loop * Math.PI * 2;
+    pos.copy(ringCenter).addScaledVector(rp.n, -Math.cos(a) * RING).addScaledVector(rp.tangent, Math.sin(a) * RING);
+    dir.copy(rp.n).multiplyScalar(Math.sin(a)).addScaledVector(rp.tangent, Math.cos(a));
+  } else {
+    const u = tAt(pose.s); pos.copy(CURVE.getPoint(u)); dir.copy(CURVE.getTangent(u));
+  }
+  const afloat = 1 - pose.lift;
+  pos.y = 0.1 + pose.lift * LIFT + afloat * Math.sin(t * 1.3) * 0.035;
+  const yaw = Math.atan2(-dir.z, dir.x), turn = Math.atan2(Math.sin(yaw - L.yaw), Math.cos(yaw - L.yaw));
+  L.yaw += turn;
+  boat.position.copy(pos);
+  boat.rotation.set(afloat * Math.sin(t * 0.9) * 0.035 - THREE.MathUtils.clamp(turn / Math.max(dt, 1e-3), -2, 2) * 0.012,
+    L.yaw, afloat * Math.sin(t * 1.1 + 1) * 0.02 + pose.lift * Math.sin(t * 2.1) * 0.008, "YXZ");
+
+  const carrying = pose.cradle > 0;
+  const cradleY = THREE.MathUtils.lerp(RAIL_Y - 0.25, pos.y - 0.06, pose.cradle);
+  cradle.position.set(carrying ? pos.x : rp.at.x, cradleY - 0.04, carrying ? pos.z : rp.at.z);
+  cradle.rotation.y = carrying ? L.yaw : rp.yaw;
+  const length = Math.max(0.05, RAIL_Y - cradleY);
+  cables.position.set(cradle.position.x, RAIL_Y - length / 2, cradle.position.z);
+  cables.rotation.y = cradle.rotation.y; cables.scale.set(1, length, 1);
+  torch.position.copy(pos).setY(pos.y + 0.6); torch.intensity = pose.heat * 6;
+
+  mats.forEach((m, i) => {
+    const near = Math.max(0, 1 - Math.abs(pose.s - i) / 0.6), w = near * near * (3 - 2 * near);
+    m.color.copy(TEAL).lerp(HEAT, w); m.emissive.copy(HEAT); m.emissiveIntensity = w * 2.2;
+    if (i === REPAIR) { ringMat.color.copy(TEAL).lerp(HEAT, Math.max(w, pose.heat)); ringMat.emissiveIntensity = 0.15 + Math.max(w * 2.2, pose.heat * 2.6); }
   });
-  const laid = pos < quality ? 0 : Math.min(tiles.length, Math.floor((pos - quality) * tiles.length * 1.6));
-  tiles.forEach((tile, i) => tile.scale.setScalar(THREE.MathUtils.lerp(tile.scale.x, i < laid ? 1 : 0, 0.2)));
-  eye.set(hull.position.x * 0.6, 5.5, 9); camera.position.lerp(eye, 1 - Math.exp(-dt * 3));
-  at.set(camera.position.x, 1, 0); camera.lookAt(at);
-  cam.uniforms.time.value = t;
+  const laid = Math.min(1, Math.max(0, pose.s - (QUALITY - 0.6)) / 0.9);
+  tiles.forEach((m, i) => m.scale.setScalar(THREE.MathUtils.damp(m.scale.x, i < Math.round(laid * tiles.length) ? 1 : 0, 9, dt) || 0.0001));
+
+  const arrival = 1 - Math.min(1, T / 0.5), crane = pose.cradle;
+  // a short, wide frame: sit closer and lower than the website so the boat and crane fill it
+  eye.set(pos.x - 0.6 - arrival * 6, 4.4 + crane * 1.3 + arrival * 3.5, pos.z + 7.6 + crane * 1.5 + arrival * 4);
+  if (L.snap) { camera.position.copy(eye); L.snap = false; } // restarting while faded out: no glide back up the river
+  camera.position.lerp(eye, 1 - Math.exp(-dt * 2.2));
+  const want = new THREE.Vector3(pos.x + 0.6, 0.5 + pose.lift * 0.8, pos.z);
+  if (!L.look) L.look = want.clone();
+  L.look.lerp(want, 1 - Math.exp(-dt * 3));
+  camera.lookAt(L.look);
   composer.render();
 });
 </script>
